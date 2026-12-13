@@ -1,0 +1,76 @@
+[resorte] Pf=0.2 : 30 corridas...
+[resorte] Pf=0.2 listo en 14.8s | factibles=30/30 | mejor=0.012690 promedio=0.013607
+[resorte] Pf=0.45 : 30 corridas...
+[resorte] Pf=0.45 listo en 8.5s | factibles=30/30 | mejor=0.012679 promedio=0.013490
+[resorte] Pf=0.8 : 30 corridas...
+[resorte] Pf=0.8 listo en 6.6s | factibles=17/30 | mejor=0.016685 promedio=0.061434
+[viga] Pf=0.2 : 30 corridas...
+[viga] Pf=0.2 listo en 9.0s | factibles=30/30 | mejor=1.727614 promedio=1.739899
+[viga] Pf=0.45 : 30 corridas...
+[viga] Pf=0.45 listo en 9.8s | factibles=30/30 | mejor=1.726696 promedio=1.740815
+[viga] Pf=0.8 : 30 corridas...
+[viga] Pf=0.8 listo en 9.5s | factibles=22/30 | mejor=2.640362 promedio=5.614305
+Resultados guardados en resultados\resultados.pkl
+
+Problema: Resorte de compresión
+Pf    Promedio f  Desv. est.     Mejor      Peor   Mediana  Corridas factibles (k/30)  Factibles última gen. (promedio de ballenas)  Óptimo ref.
+------------------------------------------------------------------------------------------------------------------------------------------------
+0.2     0.013607   1.029e-03  0.012690  0.015785  0.013208                      30/30                                         30.00     0.012665
+0.45    0.013490   1.465e-03  0.012679  0.017781  0.012879                      30/30                                         29.17     0.012665
+0.8     0.061434   4.773e-02  0.016685  0.172954  0.049494                      17/30                                          0.00     0.012665
+
+Problema: Viga soldada (WBD)
+Pf    Promedio f  Desv. est.     Mejor      Peor   Mediana  Corridas factibles (k/30)  Factibles última gen. (promedio de ballenas)  Óptimo ref.
+------------------------------------------------------------------------------------------------------------------------------------------------
+0.2     1.739899   1.283e-02  1.727614  1.781840  1.735996                      30/30                                         30.00     1.724852
+0.45    1.740815   1.600e-02  1.726696  1.784633  1.734246                      30/30                                         29.43     1.724852
+0.8     5.614305   1.539e+00  2.640362  8.671877  5.321693                      22/30                                          0.00     1.724852
+
+Tabla LaTeX: \begin{table}[htbp]
+\centering
+\small
+\caption{Resultados de 30 corridas independientes del WOA con Jerarquías Estocásticas por problema y valor de $P_f$. En negritas, el mejor promedio de cada problema.}
+\label{tab:resultados}
+\begin{tabular}{llrrrrrcrr}
+\toprule
+Problema & $P_f$ & Promedio $f$ & Desv. est. & Mejor & Peor & Mediana & Factibles (k/30) & Factibles última gen. & Óptimo ref. \\
+\midrule
+Resorte de compresión & 0.2 & 0.013607 & $1.029\times10^{-3}$ & 0.012690 & 0.015785 & 0.013208 & 30/30 & 30.00 & 0.012665 \\
+ & 0.45 & \textbf{0.013490} & $1.465\times10^{-3}$ & 0.012679 & 0.017781 & 0.012879 & 30/30 & 29.17 & 0.012665 \\
+ & 0.8 & 0.061434 & $4.773\times10^{-2}$ & 0.016685 & 0.172954 & 0.049494 & 17/30 & 0.00 & 0.012665 \\
+\midrule
+Viga soldada (WBD) & 0.2 & \textbf{1.739899} & $1.283\times10^{-2}$ & 1.727614 & 1.781840 & 1.735996 & 30/30 & 30.00 & 1.724852 \\
+ & 0.45 & 1.740815 & $1.600\times10^{-2}$ & 1.726696 & 1.784633 & 1.734246 & 30/30 & 29.43 & 1.724852 \\
+ & 0.8 & 5.614305 & $1.539\times10^{0}$ & 2.640362 & 8.671877 & 5.321693 & 22/30 & 0.00 & 1.724852 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+CSV: resultados\resultados.csv
+Gráfica: resultados\convergencia_resorte.png
+Gráfica: resultados\proporcion_factible_resorte.png
+Gráfica: resultados\proporcion_comparada_resorte.png
+Gráfica: resultados\convergencia_viga.png
+Gráfica: resultados\proporcion_factible_viga.png
+Gráfica: resultados\proporcion_comparada_viga.png
+
+=== Mejores soluciones encontradas ===
+
+Resorte de compresión
+  Pf = 0.45, semilla = 2032
+  t1 (d) = 0.05132273
+  t2 (D) = 0.34785256
+  t3 (N) = 11.83820868
+  f(x) = 0.01267928   phi = 0.000e+00
+  g_i(x) = -0.000458, -0.000267, -4.032168, -0.733883
+  Óptimo de referencia = 0.01266500  error relativo = 0.1127 %
+
+Viga soldada (WBD)
+  Pf = 0.45, semilla = 2033
+  x1 (h) = 0.20515417
+  x2 (l) = 3.48383774
+  x3 (t) = 9.04058911
+  x4 (b) = 0.20576244
+  f(x) = 1.72669600   phi = 0.000e+00
+  g_i(x) = -7.637822, -31.087920, -0.000608, -3.430879, -0.080154, -0.235562, -4.601409
+  Óptimo de referencia = 1.72485200  error relativo = 0.1069 %

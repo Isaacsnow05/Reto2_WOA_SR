@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Resultados de 30 corridas independientes del WOA con Jerarquías Estocásticas por problema y valor de $P_f$. En negritas, el mejor promedio de cada problema.}
+\label{tab:resultados}
+\begin{tabular}{llrrrrrcrr}
+\toprule
+Problema & $P_f$ & Promedio $f$ & Desv. est. & Mejor & Peor & Mediana & Factibles (k/30) & Factibles última gen. & Óptimo ref. \\
+\midrule
+Resorte de compresión & 0.2 & 0.013607 & $1.029\times10^{-3}$ & 0.012690 & 0.015785 & 0.013208 & 30/30 & 30.00 & 0.012665 \\
+ & 0.45 & \textbf{0.013490} & $1.465\times10^{-3}$ & 0.012679 & 0.017781 & 0.012879 & 30/30 & 29.17 & 0.012665 \\
+ & 0.8 & 0.061434 & $4.773\times10^{-2}$ & 0.016685 & 0.172954 & 0.049494 & 17/30 & 0.00 & 0.012665 \\
+\midrule
+Viga soldada (WBD) & 0.2 & \textbf{1.739899} & $1.283\times10^{-2}$ & 1.727614 & 1.781840 & 1.735996 & 30/30 & 30.00 & 1.724852 \\
+ & 0.45 & 1.740815 & $1.600\times10^{-2}$ & 1.726696 & 1.784633 & 1.734246 & 30/30 & 29.43 & 1.724852 \\
+ & 0.8 & 5.614305 & $1.539\times10^{0}$ & 2.640362 & 8.671877 & 5.321693 & 22/30 & 0.00 & 1.724852 \\
+\bottomrule
+\end{tabular}
+\end{table}
