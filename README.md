@@ -4,7 +4,9 @@
 
 ## Autores
 
-- (completar)
+- Anaya Castillo Ximena
+- Contreras Huitron Roberto
+- Jimenez Arvea Jose Isaac
 
 Proyecto de la materia Algoritmos Bioinspirados (ESCOM-IPN). Se implementa el algoritmo de optimización por ballenas (WOA) con el manejo de restricciones por **Jerarquías Estocásticas** (Stochastic Ranking) y se evalúa sobre dos problemas de ingeniería con restricciones: el resorte de compresión y la viga soldada.
 
