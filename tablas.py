@@ -66,6 +66,7 @@ def _imprimir_tabla_alineada(encabezados: list, filas: list) -> None:
             anchos[indice] = max(anchos[indice], len(celda))
 
     def formatear_fila(celdas):
+        """Une las celdas de una fila en una cadena alineada según `anchos`; regresa str."""
         # La primera columna se alinea a la izquierda; las demás a la derecha
         partes = [celdas[0].ljust(anchos[0])]
         partes += [celda.rjust(ancho) for celda, ancho in zip(celdas[1:], anchos[1:])]

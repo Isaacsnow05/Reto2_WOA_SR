@@ -2,6 +2,10 @@
 
 <!-- Autores: completar -->
 
+## Autores
+
+- (completar)
+
 Proyecto de la materia Algoritmos Bioinspirados (ESCOM-IPN). Se implementa el algoritmo de optimización por ballenas (WOA) con el manejo de restricciones por **Jerarquías Estocásticas** (Stochastic Ranking) y se evalúa sobre dos problemas de ingeniería con restricciones: el resorte de compresión y la viga soldada.
 
 ## Algoritmo
@@ -82,15 +86,53 @@ Valor óptimo de referencia: $f^{*} \approx 1.724852$.
 | `graficas.py` | Figuras de convergencia y de proporción de soluciones factibles. |
 | `tablas.py` | Tabla en consola, tabla LaTeX (booktabs) y CSV con todas las corridas. |
 | `main.py` | Punto de entrada: línea de comandos, ejecución, guardado y gráficas. |
-| `resultados/` | Carpeta de salida generada por `main.py` (por defecto). |
+| `gui.py` | Interfaz gráfica (tkinter + matplotlib) para ejecutar y comparar corridas. |
+| `requirements.txt` | Dependencias de Python (`numpy`, `matplotlib`). |
+| `resultados/` | Carpeta de salida generada por `main.py` (por defecto): tabla, CSV, `.pkl` y gráficas. |
+| `resultados_consola.txt` | Salida de consola de la corrida completa (30 corridas por problema y Pf). |
+| `articulo/` | Artículo en LaTeX (`main.tex`, `refs.bib`, `figuras/`), PDF compilado (`main.pdf`) y script `compilar.bat`. |
+| `guia/` | Guía en LaTeX (`guia.tex`, `figuras/`), PDF compilado (`guia.pdf`) y script `compilar_guia.bat`. |
+| `video.txt` | Enlace al video de presentación. |
+
+## Requisitos
+
+- Python 3.8 o superior (el código usa solo sintaxis y anotaciones de `typing` compatibles con 3.8; se desarrolló y probó con Python 3.13).
+- `numpy` (≥ 1.21) y `matplotlib` (≥ 3.5). No se requieren otras librerías.
+- `tkinter` solo para la interfaz gráfica (viene con el instalador de Python en Windows/macOS; en Linux: `sudo apt install python3-tk`).
+- Opcional, para compilar el artículo y la guía: una distribución de LaTeX (MiKTeX o TeX Live) con `xelatex` y `bibtex`.
 
 ## Instalación
+
+### Clonar el repositorio
+
+```bash
+git clone https://github.com/Isaacsnow05/Reto2_WOA_SR.git
+cd Reto2_WOA_SR
+```
+
+### Entorno virtual (recomendado)
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Windows (cmd): `.venv\Scripts\activate.bat`
+
+Linux / macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Instalar dependencias
 
 ```bash
 pip install -r requirements.txt
 ```
-
-Dependencias: `numpy` (≥ 1.21) y `matplotlib` (≥ 3.5). No se requieren otras librerías.
 
 ## Ejecución local
 
@@ -118,8 +160,8 @@ Opciones:
 ## Ejecución en Google Colab
 
 ```python
-!git clone <URL_DEL_REPOSITORIO>
-%cd <carpeta>
+!git clone https://github.com/Isaacsnow05/Reto2_WOA_SR.git
+%cd Reto2_WOA_SR
 !pip install -r requirements.txt
 !python main.py
 ```
@@ -172,6 +214,67 @@ Se guardan en la carpeta indicada con `--carpeta-salida` (por defecto `resultado
 - `convergencia_*.png`: convergencia del mejor f(x) de la ejecución mediana, por problema.
 - `proporcion_factible_*.png`: área apilada de la proporción de soluciones factibles y no factibles por generación, una subgráfica por Pf.
 - `proporcion_comparada_*.png`: proporción de soluciones factibles de los tres Pf en una sola gráfica.
+
+## Resultados
+
+Resultados de 30 corridas independientes por problema y Pf (500 generaciones, 30 ballenas; detalle completo en `resultados/resultados.csv` y `resultados/tabla_resultados.tex`). Promedio y desviación estándar sobre las corridas con mejor solución final factible; "# factibles" es el promedio de ballenas factibles en la última generación.
+
+| Problema | Pf | Óptimo (prom) | Desv. est. | # factibles (última gen.) |
+|---|---|---|---|---|
+| Resorte de compresión | 0.2 | 0.013607 | 1.029e-3 | 30.00 |
+| Resorte de compresión | 0.45 | **0.013490** | 1.465e-3 | 29.17 |
+| Resorte de compresión | 0.8 | 0.061434 | 4.773e-2 | 0.00 |
+| Viga soldada (WBD) | 0.2 | **1.739899** | 1.283e-2 | 30.00 |
+| Viga soldada (WBD) | 0.45 | 1.740815 | 1.600e-2 | 29.43 |
+| Viga soldada (WBD) | 0.8 | 5.614305 | 1.539 | 0.00 |
+
+Óptimos de referencia: 0.012665 (resorte) y 1.724852 (viga). En negritas, el mejor promedio de cada problema. Con Pf = 0.8 solo 17/30 (resorte) y 22/30 (viga) corridas terminan con una mejor solución factible.
+
+### Convergencia (ejecución mediana, los tres Pf en la misma gráfica; `×` = mejor individuo no factible)
+
+![Convergencia resorte](resultados/convergencia_resorte.png)
+
+![Convergencia viga](resultados/convergencia_viga.png)
+
+### Porcentaje de soluciones factibles / no factibles por generación
+
+![Proporción factible resorte](resultados/proporcion_factible_resorte.png)
+
+![Proporción factible viga](resultados/proporcion_factible_viga.png)
+
+![Proporción comparada resorte](resultados/proporcion_comparada_resorte.png)
+
+![Proporción comparada viga](resultados/proporcion_comparada_viga.png)
+
+## Compilar el artículo y la guía (LaTeX)
+
+Los PDF ya compilados están incluidos en el repositorio (`articulo/main.pdf` y `guia/guia.pdf`); compilar solo es necesario si se modifican los `.tex`. Se requiere una distribución de LaTeX (MiKTeX o TeX Live) con `xelatex` y `bibtex`.
+
+**Windows.** Los scripts agregan MiKTeX al `PATH`, entran a su propia carpeta y compilan:
+
+- `articulo\compilar.bat`: `xelatex main` → `bibtex main` → `xelatex main` → `xelatex main` (la primera pasada genera las citas, `bibtex` resuelve `refs.bib` y las dos últimas arreglan referencias cruzadas). Produce `articulo/main.pdf`.
+- `guia\compilar_guia.bat`: `xelatex guia` dos veces (para el índice y referencias; no usa bibliografía). Produce `guia/guia.pdf`.
+
+```bat
+articulo\compilar.bat
+guia\compilar_guia.bat
+```
+
+**Linux / macOS (equivalente manual):**
+
+```bash
+cd articulo
+xelatex -interaction=nonstopmode main
+bibtex main
+xelatex -interaction=nonstopmode main
+xelatex -interaction=nonstopmode main
+
+cd ../guia
+xelatex -interaction=nonstopmode guia
+xelatex -interaction=nonstopmode guia
+```
+
+Los archivos auxiliares (`.aux`, `.log`, `.out`, `.toc`, `.blg`) se ignoran en git.
 
 ## Reproducibilidad
 
