@@ -1,12 +1,12 @@
 # Reto 2 — Manejo de restricciones en optimización continua (WOA + Jerarquías Estocásticas)
 
-<!-- Autores: completar -->
-
 ## Autores
 
 - Anaya Castillo Ximena
 - Contreras Huitron Roberto
 - Jimenez Arvea Jose Isaac
+
+Escuela Superior de Cómputo, Instituto Politécnico Nacional. Algoritmos Bioinspirados, grupo 5BM2 — Profa. Miriam Pescador Rojas.
 
 Proyecto de la materia Algoritmos Bioinspirados (ESCOM-IPN). Se implementa el algoritmo de optimización por ballenas (WOA) con el manejo de restricciones por **Jerarquías Estocásticas** (Stochastic Ranking) y se evalúa sobre dos problemas de ingeniería con restricciones: el resorte de compresión y la viga soldada.
 
@@ -92,8 +92,10 @@ Valor óptimo de referencia: $f^{*} \approx 1.724852$.
 | `requirements.txt` | Dependencias de Python (`numpy`, `matplotlib`). |
 | `resultados/` | Carpeta de salida generada por `main.py` (por defecto): tabla, CSV, `.pkl` y gráficas. |
 | `resultados_consola.txt` | Salida de consola de la corrida completa (30 corridas por problema y Pf). |
-| `articulo/` | Artículo en LaTeX (`main.tex`, `refs.bib`, `figuras/`), PDF compilado (`main.pdf`) y script `compilar.bat`. |
-| `guia/` | Guía en LaTeX (`guia.tex`, `figuras/`), PDF compilado (`guia.pdf`) y script `compilar_guia.bat`. |
+| `articulo/reporte_reto2_final.pdf` | Artículo entregado (IEEEtran, dos columnas). |
+| `articulo/main.tex`, `refs.bib`, `figuras/` | Fuente LaTeX del artículo (`pdflatex` + `bibtex`), bibliografía y figuras. |
+| `articulo/figuras_articulo.py` | Genera a partir de `resultados/resultados.pkl` las figuras del artículo (boxplot, mejor histórico promedio, panel de proporción factible y versiones compactas de convergencia y proporción comparada). |
+| `articulo/compilar.bat`, `compilar.sh` | Compilan `main.tex` (Windows / Linux-macOS). |
 | `video.txt` | Enlace al video de presentación. |
 
 ## Requisitos
@@ -101,7 +103,7 @@ Valor óptimo de referencia: $f^{*} \approx 1.724852$.
 - Python 3.8 o superior (el código usa solo sintaxis y anotaciones de `typing` compatibles con 3.8; se desarrolló y probó con Python 3.13).
 - `numpy` (≥ 1.21) y `matplotlib` (≥ 3.5). No se requieren otras librerías.
 - `tkinter` solo para la interfaz gráfica (viene con el instalador de Python en Windows/macOS; en Linux: `sudo apt install python3-tk`).
-- Opcional, para compilar el artículo y la guía: una distribución de LaTeX (MiKTeX o TeX Live) con `xelatex` y `bibtex`.
+- Opcional, para compilar el artículo: una distribución de LaTeX (MiKTeX o TeX Live) con `pdflatex`, `bibtex` y la clase `IEEEtran`.
 
 ## Instalación
 
@@ -248,35 +250,29 @@ Resultados de 30 corridas independientes por problema y Pf (500 generaciones, 30
 
 ![Proporción comparada viga](resultados/proporcion_comparada_viga.png)
 
-## Compilar el artículo y la guía (LaTeX)
+## Compilar el artículo (LaTeX)
 
-Los PDF ya compilados están incluidos en el repositorio (`articulo/main.pdf` y `guia/guia.pdf`); compilar solo es necesario si se modifican los `.tex`. Se requiere una distribución de LaTeX (MiKTeX o TeX Live) con `xelatex` y `bibtex`.
+El artículo entregado es `articulo/reporte_reto2_final.pdf`. Su fuente LaTeX está en `articulo/` (`main.tex`, `refs.bib`, `figuras/` y `figuras_articulo.py`); compilar solo es necesario si se modifica. Se requiere una distribución de LaTeX (MiKTeX o TeX Live) con `pdflatex`, `bibtex` y la clase `IEEEtran` (el documento usa `\documentclass[conference]{IEEEtran}`, en español con `babel`).
 
-**Windows.** Los scripts agregan MiKTeX al `PATH`, entran a su propia carpeta y compilan:
+Las figuras 1, 4 y 5 (y versiones compactas de las 2, 3, 6 y 7) se regeneran sin recalcular los experimentos:
 
-- `articulo\compilar.bat`: `xelatex main` → `bibtex main` → `xelatex main` → `xelatex main` (la primera pasada genera las citas, `bibtex` resuelve `refs.bib` y las dos últimas arreglan referencias cruzadas). Produce `articulo/main.pdf`.
-- `guia\compilar_guia.bat`: `xelatex guia` dos veces (para el índice y referencias; no usa bibliografía). Produce `guia/guia.pdf`.
+```bash
+python articulo/figuras_articulo.py          # lee resultados/resultados.pkl y escribe en articulo/figuras/
+```
+
+**Windows.** `articulo\compilar.bat` agrega MiKTeX al `PATH`, entra a su carpeta y ejecuta `pdflatex main` → `bibtex main` → `pdflatex main` → `pdflatex main` (la primera pasada genera las citas, `bibtex` resuelve `refs.bib` y las dos últimas arreglan referencias cruzadas). Produce `articulo/main.pdf`.
 
 ```bat
 articulo\compilar.bat
-guia\compilar_guia.bat
 ```
 
-**Linux / macOS (equivalente manual):**
+**Linux / macOS:**
 
 ```bash
-cd articulo
-xelatex -interaction=nonstopmode main
-bibtex main
-xelatex -interaction=nonstopmode main
-xelatex -interaction=nonstopmode main
-
-cd ../guia
-xelatex -interaction=nonstopmode guia
-xelatex -interaction=nonstopmode guia
+sh articulo/compilar.sh
 ```
 
-Los archivos auxiliares (`.aux`, `.log`, `.out`, `.toc`, `.blg`) se ignoran en git.
+Los archivos auxiliares (`.aux`, `.log`, `.out`, `.toc`, `.blg`) se ignoran en git. El `main.pdf` resultante es una recompilación del fuente; el PDF de referencia entregado es `reporte_reto2_final.pdf`.
 
 ## Reproducibilidad
 

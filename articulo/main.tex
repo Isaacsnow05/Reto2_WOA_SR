@@ -1,33 +1,10 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=2.5cm]{geometry}
+\documentclass[conference]{IEEEtran}
 
-\usepackage[spanish,es-nodecimaldot,es-noindentfirst]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
 \usepackage{amsmath,amssymb}
-\usepackage{fontspec}
-\setmainfont{Arial}
-\setsansfont{Arial}
-\setmonofont{Courier New}
 \usepackage{graphicx}
-\usepackage{pdfpages}
-\usepackage[dvipsnames,svgnames]{xcolor}
-% Color de titulos (definido una sola vez). Cambiar por la linea comentada para verde militar:
-\definecolor{titulos}{RGB}{0,51,102}   % azul marino
-%\definecolor{titulos}{RGB}{75,83,32}   % verde militar
-\usepackage{titlesec}
-\titleformat{\section}{\normalfont\Large\bfseries\color{titulos}}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\normalfont\large\bfseries\color{titulos}}{\thesubsection}{0.7em}{}
-\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{titulos}}{\thesubsubsection}{0.7em}{}
-\titlespacing*{\section}{0pt}{1.6em}{0.7em}
-\titlespacing*{\subsection}{0pt}{1.2em}{0.5em}
-\titlespacing*{\subsubsection}{0pt}{1em}{0.4em}
-\setcounter{tocdepth}{2}
-\setcounter{secnumdepth}{3}
-\setlength{\parindent}{0pt}
-\setlength{\emergencystretch}{5em}
-\setlength{\parskip}{0.6em}
-\usepackage{caption}
-\captionsetup{labelfont=bf,font=small}
-\usepackage[hidelinks,pageanchor=false]{hyperref}
 \usepackage{booktabs}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
@@ -38,50 +15,54 @@
 \renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
 \renewcommand{\algorithmicensure}{\textbf{Salida:}}
 \floatname{algorithm}{Algoritmo}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
 
 \newcommand{\Pf}{P_f}
 \newcommand{\Xbest}{\mathbf{X}^{*}}
-\newcommand{\pc}{\,\%}% espacio fino + porcentaje, solo en modo texto
+\newcommand{\pc}{\,\%}% espacio fino + porcentaje
 
-\addto\captionsspanish{\def\contentsname{Índice}}
 \begin{document}
-\includepdf[pages=1]{caratula.pdf}
-\pagenumbering{roman}
-{\setlength{\parskip}{0pt}\tableofcontents}
-\clearpage
-\pagenumbering{arabic}
 
 \title{Optimización con restricciones mediante el Algoritmo de Optimización de Ballenas y Jerarquías Estocásticas: resorte de compresión y viga soldada}
 
-\author{}
-\date{}
-
+\author{\IEEEauthorblockN{Ximena Anaya Castillo, Roberto Contreras Huitrón, José Isaac Jiménez Arvea}
+\IEEEauthorblockA{Escuela Superior de Cómputo, Instituto Politécnico Nacional\\
+Algoritmos Bioinspirados, grupo 5BM2 --- Profa. Miriam Pescador Rojas}}
 
 \maketitle
 
-\begin{center}{\Large\bfseries\color{titulos} Resumen}\end{center}
-Este trabajo adapta el Algoritmo de Optimización de Ballenas (WOA) al manejo de restricciones mediante Jerarquías Estocásticas (\textit{Stochastic Ranking}, SR) y lo aplica a dos problemas clásicos de diseño en ingeniería: el resorte de compresión y la viga soldada. Los operadores de ballenas generan una población de hijos que compite con la de padres en una selección $\mu+\lambda$ cuyo orden se obtiene con un ordenamiento burbuja estocástico, controlado por la probabilidad $\Pf$ de comparar por función objetivo en lugar de por violación de restricciones. Se evaluaron $\Pf\in\{0.2,0.45,0.8\}$ con 30 ejecuciones independientes por caso (semillas 2024--2053), 30 ballenas y 500 generaciones, bajo factibilidad estricta ($g_i\le 0$ sin tolerancia). Con $\Pf=0.2$ y $\Pf=0.45$ todas las corridas terminaron factibles y el costo promedio quedó a menos de 7.5\pc{} (resorte) y 1\pc{} (viga) del óptimo de referencia; la mejor solución factible fue $0.012679$ para el resorte y $1.726696$ para la viga. Con $\Pf=0.8$ la población terminó sin ningún individuo factible en todas las corridas, y solo 17 de 30 (resorte) y 22 de 30 (viga) conservaron como mejor histórico un punto factible de las primeras generaciones. Se discute el compromiso entre presión hacia la factibilidad y exploración de la frontera.
-\par\vspace{0.5em}\noindent{\bfseries\color{titulos}Abstract.}
+\begin{abstract}
+Este trabajo adapta el Algoritmo de Optimización de Ballenas (WOA) al manejo de restricciones mediante Jerarquías Estocásticas (\textit{Stochastic Ranking}, SR) y lo aplica a dos problemas clásicos de diseño en ingeniería: el resorte de compresión y la viga soldada. Los operadores de ballenas generan una población de hijos que compite con la de padres en una selección $\mu+\lambda$ cuyo orden se obtiene con un ordenamiento burbuja estocástico, controlado por la probabilidad $\Pf$ de comparar por función objetivo en lugar de por violación de restricciones. Se evaluaron $\Pf\in\{0.2,0.45,0.8\}$ con 30 ejecuciones independientes por caso (semillas 2024--2053), 30 ballenas y 500 generaciones, bajo factibilidad estricta ($g_i\le 0$ sin tolerancia). Con $\Pf=0.2$ y $\Pf=0.45$ todas las corridas terminaron factibles y el costo promedio quedó a menos de 7.5\pc{} (resorte) y 1\pc{} (viga) del óptimo de referencia; la mejor solución factible fue $0.012679$ para el resorte y $1.726696$ para la viga. Con $\Pf=0.8$ la población terminó sin ningún individuo factible en todas las corridas, y solo 17 de 30 (resorte) y 22 de 30 (viga) conservaron como mejor histórico un punto factible de las primeras generaciones. Se discute el compromiso entre la presión hacia la factibilidad y la exploración de la frontera.
+\end{abstract}
+
+\begin{IEEEkeywords}
+optimización con restricciones, algoritmo de optimización de ballenas, jerarquías estocásticas, resorte de compresión, viga soldada, metaheurísticas.
+\end{IEEEkeywords}
+
+\begingroup
+\renewcommand{\abstractname}{Abstract}
+\renewcommand{\IEEEkeywordsname}{Keywords}
 \begin{otherlanguage}{english}
-This work adapts the Whale Optimization Algorithm (WOA) to constrained optimization through Stochastic Ranking (SR) and applies it to two classical engineering design problems: the compression spring and the welded beam. The whale search operators generate an offspring population that competes with the parents in a $\mu+\lambda$ survivor selection whose order is obtained with a stochastic bubble sort driven by the probability $P_f$ of comparing by objective value instead of by constraint violation. We tested $P_f\in\{0.2,0.45,0.8\}$ with 30 independent runs per case (seeds 2024--2053), 30 whales and 500 generations under strict feasibility ($g_i\le 0$, no tolerance). With $P_f=0.2$ and $P_f=0.45$ every run ended feasible and the mean cost stayed within 7.5\pc{} (spring) and 1\pc{} (beam) of the reference optimum; the best feasible solutions were $0.012679$ (spring) and $1.726696$ (beam). With $P_f=0.8$ the final population contained no feasible individual in any run, and only 17 of 30 (spring) and 22 of 30 (beam) runs kept a feasible best-so-far point inherited from early generations. We discuss the trade-off between selection pressure towards feasibility and exploration of the constraint boundary.
+\begin{abstract}
+This work adapts the Whale Optimization Algorithm (WOA) to constrained optimization through Stochastic Ranking (SR) and applies it to two classical engineering design problems: the compression spring and the welded beam. The whale search operators generate an offspring population that competes with the parents in a $\mu+\lambda$ survivor selection whose order is obtained with a stochastic bubble sort driven by the probability $\Pf$ of comparing by objective value instead of by constraint violation. We tested $\Pf\in\{0.2,0.45,0.8\}$ with 30 independent runs per case (seeds 2024--2053), 30 whales and 500 generations under strict feasibility ($g_i\le 0$, no tolerance). With $\Pf=0.2$ and $\Pf=0.45$ every run ended feasible and the mean cost stayed within 7.5\pc{} (spring) and 1\pc{} (beam) of the reference optimum; the best feasible solutions were $0.012679$ (spring) and $1.726696$ (beam). With $\Pf=0.8$ the final population contained no feasible individual in any run, and only 17 of 30 (spring) and 22 of 30 (beam) runs kept a feasible best-so-far point inherited from early generations. We discuss the trade-off between selection pressure towards feasibility and exploration of the constraint boundary.
+\end{abstract}
+
+\begin{IEEEkeywords}
+constrained optimization, whale optimization algorithm, stochastic ranking, compression spring, welded beam, metaheuristics.
+\end{IEEEkeywords}
 \end{otherlanguage}
-
-
-\textbf{Palabras clave:} 
-optimización con restricciones, algoritmo de optimización de ballenas, jerarquías estocásticas, resorte de compresión, viga soldada, metaheurísticas.\\
-\par\textbf{Keywords:} constrained optimization, whale optimization algorithm, stochastic ranking, compression spring, welded beam, metaheuristics.
-
+\endgroup
 
 %==============================================================
 \section{Introducción}
-Un problema de optimización con restricciones consiste en hallar el mejor valor, mínimo o máximo, de una función objetivo entre las soluciones que cumplen ciertas condiciones impuestas por el problema. Esas condiciones dividen el espacio de búsqueda en una región \emph{factible}, donde todas se satisfacen, y otra \emph{no factible}. En su forma general, se minimiza $f(\mathbf{x})$ sujeto a
+Un problema de optimización con restricciones consiste en hallar el mejor valor, mínimo o máximo, de una función objetivo entre las soluciones que cumplen ciertas condiciones impuestas por el problema. Esas condiciones dividen el espacio de búsqueda en una región \emph{factible}, donde todas se satisfacen, y otra \emph{no factible}. En su forma general se minimiza $f(\mathbf{x})$ sujeto a las restricciones:
 \begin{align}
 g_i(\mathbf{x}) &\le 0, \quad i=1,\dots,m, \label{eq:desig}\\
 h_j(\mathbf{x}) &= 0, \quad j=1,\dots,p, \label{eq:igual}
 \end{align}
 con $\mathbf{x}\in[\mathbf{lb},\mathbf{ub}]\subset\mathbb{R}^D$. En los problemas de ingeniería abordados aquí solo aparecen restricciones de desigualdad.
 
-Los algoritmos metaheurísticos, como los evolutivos y los de inteligencia de enjambre, no incorporan por sí mismos ningún mecanismo para distinguir entre soluciones factibles y no factibles, por lo que requieren una técnica adicional de manejo de restricciones~\cite{coello2002survey}. Las dos familias que fundamentan este trabajo son las siguientes.
+Los algoritmos metaheurísticos, como los evolutivos y los de inteligencia de enjambre, no incorporan por sí mismos un mecanismo para distinguir entre soluciones factibles y no factibles, por lo que requieren una técnica adicional de manejo de restricciones~\cite{coello2002survey}. Las dos familias que fundamentan este trabajo son las siguientes.
 
 \emph{Pena de muerte} (\textit{death penalty}). Se rechaza de inmediato cualquier solución que viole alguna restricción, asignándole una aptitud extremadamente pobre (infinita en minimización) y excluyéndola de la selección. Es sencilla, pero resulta ineficiente cuando la región factible es pequeña o difícil de localizar, pues desecha información potencialmente útil de puntos cercanos a la frontera de factibilidad.
 
@@ -90,16 +71,16 @@ Los algoritmos metaheurísticos, como los evolutivos y los de inteligencia de en
 F(\mathbf{x}) = f(\mathbf{x}) + \sum_{i=1}^{n}\lambda_i P_i(\mathbf{x}),
 \label{eq:penal}
 \end{equation}
-donde $P_i(\mathbf{x})$ mide la violación de la $i$-ésima restricción y $\lambda_i$ es su coeficiente de penalización. Elegir los $\lambda_i$ es por sí mismo un problema de optimización. Según cómo evolucionen los coeficientes se distinguen tres tipos: \emph{estática} (constantes durante toda la ejecución), \emph{dinámica} (crecen con el número de iteraciones, lo que permite exploración flexible al inicio y mayor rigor al converger) y \emph{adaptativa} (se modifican con lo observado en la población; por ejemplo, tienden a cero si todos los individuos son factibles)~\cite{coello2000penalty,coello2002survey}.
+donde $P_i(\mathbf{x})$ mide la violación de la $i$-ésima restricción y $\lambda_i$ es su coeficiente de penalización. Elegir los $\lambda_i$ es por sí mismo un problema de optimización. Según cómo evolucionen los coeficientes se distinguen tres tipos: \emph{estática} (constantes durante toda la ejecución), \emph{dinámica} (crecen con el número de iteraciones, lo que permite exploración flexible al inicio y mayor rigor al converger) y \emph{adaptativa} (se modifican con lo observado en la población; por ejemplo, tienden a cero si todos los individuos son factibles)~\cite{coello2002survey,coello2000penalty}.
 
-Las \emph{jerarquías estocásticas} evitan por completo el ajuste de coeficientes de penalización. Se trata de un método de ordenamiento en el que la relación de precedencia entre dos individuos no es determinista, sino que depende de una condición probabilística. En el \textit{Stochastic Ranking} de Runarsson y Yao~\cite{runarsson2000sr} se introduce la probabilidad $\Pf$: al comparar dos individuos $i$ y $j$, si ambos son factibles o si un número $u\sim U[0,1]$ cumple $u<\Pf$, se ordenan por el valor de la función objetivo; en otro caso, se ordenan únicamente por su grado de violación
+Las \emph{jerarquías estocásticas} evitan por completo el ajuste de coeficientes de penalización. Se trata de un método de ordenamiento en el que la relación de precedencia entre dos individuos no es determinista, sino que depende de una condición probabilística. En el \textit{Stochastic Ranking} de Runarsson y Yao~\cite{runarsson2000sr} se introduce la probabilidad $\Pf$: al comparar dos individuos, si ambos son factibles o si un número $u\sim U[0,1]$ cumple $u<\Pf$, se ordenan por el valor de la función objetivo; en otro caso, se ordenan únicamente por su grado de violación
 \begin{equation}
 \phi(\mathbf{x}) = \sum_{k=1}^{m}\max\{0,\,g_k(\mathbf{x})\}^{2}.
 \label{eq:phi}
 \end{equation}
 Con ello se genera una jerarquía dinámica que equilibra la presión selectiva hacia la región factible y la exploración de la frontera de búsqueda.
 
-En esta práctica se combina SR con el Algoritmo de Optimización de Ballenas (WOA)~\cite{mirjalili2016woa}, una metaheurística inspirada en la estrategia de caza de las ballenas jorobadas con red de burbujas. Se evalúan tres valores de $\Pf$ en dos problemas de diseño: el resorte de compresión y la viga soldada. Las contribuciones del trabajo son: (i) una descripción detallada, tal como está implementada, de la integración WOA--SR mediante selección de supervivientes $\mu+\lambda$; (ii) un estudio experimental con 30 corridas independientes por caso, con análisis de la convergencia y de la proporción de individuos factibles por generación; y (iii) la documentación explícita de las decisiones y limitaciones (factibilidad estricta, estadísticas condicionadas a corridas factibles, criterio de corrida mediana).
+En esta práctica se combina SR con el Algoritmo de Optimización de Ballenas (WOA)~\cite{mirjalili2016woa}, una metaheurística inspirada en la estrategia de caza de las ballenas jorobadas con red de burbujas. Se evalúan tres valores de $\Pf$ en dos problemas de diseño: el resorte de compresión y la viga soldada. Las contribuciones son: (i) una descripción detallada, tal como está implementada, de la integración WOA--SR mediante selección de supervivientes $\mu+\lambda$; (ii) un estudio experimental con 30 corridas independientes por caso, con análisis de la convergencia y de la proporción de individuos factibles por generación; y (iii) la documentación explícita de las decisiones y limitaciones (factibilidad estricta, estadísticas condicionadas a corridas factibles, criterio de corrida mediana, erratas detectadas en el enunciado).
 
 El resto del artículo se organiza así: la sección~\ref{sec:rel} revisa trabajos relacionados; la~\ref{sec:prop} presenta la propuesta, los problemas y los parámetros; la~\ref{sec:res} muestra las pruebas y resultados; la~\ref{sec:disc} discute los resultados; y las secciones~\ref{sec:conc} y~\ref{sec:fut} cierran con conclusiones y trabajo a futuro.
 
@@ -107,17 +88,17 @@ El resto del artículo se organiza así: la sección~\ref{sec:rel} revisa trabaj
 \section{Trabajos relacionados}\label{sec:rel}
 El manejo de restricciones en computación evolutiva cuenta con una literatura amplia. A continuación se resumen los trabajos más cercanos a esta propuesta.
 
-\textbf{Encuesta de técnicas.} Coello~\cite{coello2002survey} presenta una revisión de las técnicas teóricas y numéricas de manejo de restricciones en algoritmos evolutivos. Clasifica las funciones de penalización (estática, dinámica, adaptativa), la pena de muerte, los métodos basados en preservar la factibilidad y los enfoques que separan objetivo y restricciones. Es el marco conceptual de la clasificación utilizada en la introducción.
+\emph{Encuesta de técnicas.} Coello~\cite{coello2002survey} revisa las técnicas teóricas y numéricas de manejo de restricciones en algoritmos evolutivos: funciones de penalización (estática, dinámica, adaptativa), pena de muerte, métodos que preservan la factibilidad y enfoques que separan objetivo y restricciones. Es el marco conceptual de la clasificación usada en la introducción.
 
-\textbf{Penalización adaptativa.} Coello~\cite{coello2000penalty} propone una penalización autoadaptativa y la aplica a problemas de diseño en ingeniería, entre ellos el resorte y la viga soldada. Evita fijar a mano los factores de penalización, pero añade complejidad algorítmica y parámetros propios. Los problemas y su formulación estándar de este artículo son los mismos que se emplean en ese tipo de estudios.
+\emph{Penalización adaptativa.} Coello~\cite{coello2000penalty} propone una penalización autoadaptativa y la aplica a problemas de diseño en ingeniería, entre ellos el resorte y la viga soldada. Evita fijar a mano los factores de penalización, pero añade complejidad y parámetros propios. La formulación estándar de ambos problemas empleada aquí es la de ese tipo de estudios.
 
-\textbf{Reglas de factibilidad.} Deb~\cite{deb2000constraint} sustituye la penalización por un conjunto de reglas de comparación: una solución factible vence a una no factible, entre factibles gana la de mejor objetivo y entre no factibles gana la de menor violación. Estas reglas no requieren parámetros, pero imponen una presión muy fuerte hacia la factibilidad. En nuestra implementación se usan exclusivamente para reportar el mejor individuo histórico, no para guiar la búsqueda.
+\emph{Reglas de factibilidad.} Deb~\cite{deb2000constraint} sustituye la penalización por reglas de comparación: una solución factible vence a una no factible; entre factibles gana la de mejor objetivo y entre no factibles la de menor violación. Estas reglas no requieren parámetros, pero imponen una presión muy fuerte hacia la factibilidad. En nuestra implementación se usan exclusivamente para reportar el mejor individuo histórico, no para guiar la búsqueda.
 
-\textbf{Torneo basado en dominancia y estrategias evolutivas.} Coello y Mezura-Montes~\cite{coello2002dominance} usan selección por torneo basada en dominancia para manejar restricciones en algoritmos genéticos. Mezura-Montes y Coello~\cite{mezura2008es} estudian la utilidad de las estrategias evolutivas con diversos manejadores de restricciones sobre problemas de ingeniería. La estructura $\mu+\lambda$ empleada aquí es análoga a la de las estrategias evolutivas.
+\emph{Torneo por dominancia y estrategias evolutivas.} Coello y Mezura-Montes~\cite{coello2002dominance} usan selección por torneo basada en dominancia en algoritmos genéticos. Mezura-Montes y Coello~\cite{mezura2008es} estudian la utilidad de las estrategias evolutivas con diversos manejadores de restricciones sobre problemas de ingeniería. La estructura $\mu+\lambda$ usada aquí es análoga a la de las estrategias evolutivas.
 
-\textbf{Jerarquías estocásticas.} Runarsson y Yao~\cite{runarsson2000sr} proponen el ordenamiento burbuja estocástico descrito en la introducción. Su recomendación habitual es $\Pf$ ligeramente inferior a $0.5$ (suele citarse $\Pf\approx0.45$), porque con $\Pf$ alto la selección se concentra en el objetivo y pierde presión hacia la factibilidad. Este es el mecanismo que se adapta en este trabajo.
+\emph{Jerarquías estocásticas.} Runarsson y Yao~\cite{runarsson2000sr} proponen el ordenamiento burbuja estocástico descrito en la introducción. Su recomendación habitual es $\Pf$ ligeramente inferior a $0.5$ (suele citarse $\Pf\approx0.45$), porque con $\Pf$ alto la selección se concentra en el objetivo y pierde presión hacia la factibilidad. Este es el mecanismo que se adapta en este trabajo.
 
-\textbf{Metaheurísticas sobre estos problemas.} Mirjalili y Lewis~\cite{mirjalili2016woa} introducen el WOA y lo validan en el resorte y la viga soldada, con pena de muerte para las restricciones. He y Wang~\cite{he2007pso} resuelven problemas de diseño en ingeniería con un PSO coevolutivo. Estos resultados sirven de referencia para contextualizar los valores obtenidos en la sección~\ref{sec:res}.
+\emph{Metaheurísticas sobre estos problemas.} Mirjalili y Lewis~\cite{mirjalili2016woa} introducen el WOA y lo validan en el resorte y la viga soldada, con pena de muerte para las restricciones. He y Wang~\cite{he2007pso} resuelven problemas de diseño con un PSO coevolutivo. Estos resultados contextualizan los valores obtenidos en la sección~\ref{sec:res}.
 
 A diferencia de lo anterior, este trabajo estudia el efecto de $\Pf$ en un algoritmo de enjambre cuyos operadores de movimiento no fueron diseñados para restricciones, y reporta la evolución de la proporción de individuos factibles por generación.
 
@@ -130,42 +111,33 @@ El WOA~\cite{mirjalili2016woa} modela tres comportamientos de la ballena jorobad
 \mathbf{A}=2a\,\mathbf{r}_1-a,\qquad \mathbf{C}=2\,\mathbf{r}_2,
 \label{eq:AC}
 \end{equation}
-con $\mathbf{r}_1,\mathbf{r}_2\sim U(0,1)^D$ y $a$ decreciente de 2 a 0 de forma lineal:
-\begin{equation}
-a = 2 - 2\,\frac{t}{T}.
-\label{eq:a}
-\end{equation}
+con $\mathbf{r}_1,\mathbf{r}_2\sim U(0,1)^D$ y $a=2-2t/T$ decreciente de 2 a 0.
 
-\emph{Rodeo de la presa} (\textit{encircling}). Las ballenas se acercan al líder:
+\emph{Rodeo de la presa.} Las ballenas se acercan al líder:
 \begin{align}
 \mathbf{D} &= \lvert \mathbf{C}\odot\Xbest - \mathbf{X}_i\rvert,\label{eq:D}\\
 \mathbf{X}_i(t+1) &= \Xbest - \mathbf{A}\odot\mathbf{D}.\label{eq:encirc}
 \end{align}
 
-\emph{Ataque con red de burbujas en espiral}. La ballena sigue una trayectoria helicoidal hacia el líder:
+\emph{Ataque con red de burbujas (espiral).}
 \begin{equation}
 \mathbf{X}_i(t+1) = \lvert \Xbest-\mathbf{X}_i\rvert\, e^{bl}\cos(2\pi l)+\Xbest,
 \label{eq:espiral}
 \end{equation}
-donde $b$ es una constante que define la forma de la espiral logarítmica y $l$ es un número aleatorio; en este trabajo se fija $b=1$, valor empleado en la implementación de referencia del WOA. Las ecuaciones~\eqref{eq:encirc} y~\eqref{eq:espiral} se alternan con probabilidad $0.5$ mediante $p\sim U(0,1)$: si $p<0.5$ se usa el rodeo o la búsqueda, y si $p\ge0.5$ la espiral.
+donde $b$ define la forma de la espiral logarítmica (se fija $b=1$) y $l$ es aleatorio. Las ecuaciones~\eqref{eq:encirc} y~\eqref{eq:espiral} se alternan con probabilidad $0.5$ mediante $p\sim U(0,1)$: si $p<0.5$ se usa el rodeo o la búsqueda, y si $p\ge0.5$ la espiral.
 
-\emph{Búsqueda de presa} (exploración). Cuando $\lvert A\rvert\ge1$ la ballena se mueve respecto a una compañera elegida al azar $\mathbf{X}_{\mathrm{rand}}$ en lugar del líder:
+\emph{Búsqueda de presa.} Cuando $\lvert A\rvert\ge1$ la ballena se mueve respecto a una compañera elegida al azar $\mathbf{X}_{\mathrm{rand}}$:
 \begin{align}
 \mathbf{D} &= \lvert \mathbf{C}\odot\mathbf{X}_{\mathrm{rand}}-\mathbf{X}_i\rvert,\label{eq:Dr}\\
 \mathbf{X}_i(t+1) &= \mathbf{X}_{\mathrm{rand}}-\mathbf{A}\odot\mathbf{D}.\label{eq:explor}
 \end{align}
-Como $a$ decrece, el valor de $\lvert A\rvert$ tiende a ser menor que 1 con el avance de las iteraciones, y el algoritmo pasa gradualmente de la exploración a la explotación.
+Como $a$ decrece, $\lvert A\rvert$ tiende a ser menor que 1 con el avance de las iteraciones y el algoritmo pasa de la exploración a la explotación.
 
-\emph{Rango de $l$.} En el artículo original se menciona $l\in[-1,1]$, pero la implementación oficial de Mirjalili genera $l=(a_2-1)\,\mathrm{rand}+1$ con $a_2$ decreciente linealmente de $-1$ a $-2$. Es decir, $l\sim U(a_2,1)$ y el intervalo se ensancha de $[-1,1]$ a $[-2,1]$. Aquí se sigue esa versión: $a_2=-1-t/T$. El sesgo hacia valores negativos produce espirales más cerradas al final de la búsqueda, lo cual refuerza la explotación.
-
-\subsection{Stochastic Ranking}
-Dada una población con valores objetivo $f_k$ y violaciones $\phi_k$ (ec.~\eqref{eq:phi}), el procedimiento de Runarsson y Yao~\cite{runarsson2000sr} realiza hasta $M$ barridos de una burbuja estocástica sobre la lista de $M$ individuos. En cada barrido se recorren los pares adyacentes $(j,j+1)$ y se sortea $u\sim U(0,1)$. Si ambos individuos son factibles ($\phi=0$) o $u<\Pf$, el par se compara por $f$; en otro caso, por $\phi$. El de peor valor según el criterio elegido se desplaza a la derecha. El barrido concluye anticipadamente si no hubo ningún intercambio. El algoritmo~\ref{alg:sr} presenta el procedimiento.
-
-Cuando $\Pf$ es pequeño, las comparaciones entre pares con alguna violación se resuelven casi siempre por $\phi$, por lo que la lista se ordena como una jerarquía de factibilidad. Cuando $\Pf\to1$, el orden depende casi por completo de $f$, y los individuos infactibles con objetivo bajo pueden ocupar los primeros lugares. Con $\Pf=0.5$ ambos criterios pesan igual en las comparaciones entre infactibles.
+\emph{Rango de $l$.} El artículo original menciona $l\in[-1,1]$, pero la implementación oficial genera $l=(a_2-1)\,\mathrm{rand}+1$ con $a_2$ decreciente de $-1$ a $-2$; es decir, $l\sim U(a_2,1)$ y el intervalo se ensancha de $[-1,1]$ a $[-2,1]$. Aquí se sigue esa versión, $a_2=-1-t/T$; el sesgo hacia valores negativos produce espirales más cerradas al final y refuerza la explotación.
 
 \begin{algorithm}[t]
 \caption{Ordenamiento estocástico (SR)}\label{alg:sr}
-\small
+\footnotesize
 \begin{algorithmic}[1]
 \Require vectores $f[1..M]$, $\phi[1..M]$, probabilidad $\Pf$
 \Ensure permutación $I$ de $1..M$, de mejor a peor
@@ -173,8 +145,7 @@ Cuando $\Pf$ es pequeño, las comparaciones entre pares con alguna violación se
 \For{$s \gets 1$ \textbf{hasta} $M$}
   \State $\mathit{cambio} \gets \textsc{falso}$
   \For{$j \gets 1$ \textbf{hasta} $M-1$}
-    \State $u \sim U(0,1)$
-    \State $a \gets I[j]$;\; $c \gets I[j+1]$
+    \State $u \sim U(0,1)$;\; $a \gets I[j]$;\; $c \gets I[j+1]$
     \If{$(\phi[a]=0 \wedge \phi[c]=0)\ \vee\ u<\Pf$}
       \State $\mathit{intercambiar} \gets f[c] < f[a]$
     \Else
@@ -190,34 +161,25 @@ Cuando $\Pf$ es pequeño, las comparaciones entre pares con alguna violación se
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Integración WOA--SR}
-La propuesta mantiene intactos los operadores de movimiento del WOA y sustituye la noción de ``mejor'' por la de la posición en el ordenamiento estocástico en dos puntos:
-\begin{enumerate}
-\item \textbf{Elección del líder.} En cada iteración se ordena la población actual con SR y se toma el primer individuo como $\Xbest$ de las ecuaciones~\eqref{eq:encirc}--\eqref{eq:explor}. El líder se recalcula en cada generación, por lo que no es el mejor histórico.
-\item \textbf{Selección de supervivientes $\mu+\lambda$.} Las $N$ ballenas generan $N$ hijos. Se concatenan los $2N$ individuos (padres e hijos), se ordenan con SR y sobreviven los primeros $N$. Así, los individuos no factibles con buen objetivo pueden sobrevivir (con probabilidad que depende de $\Pf$) y mantener la búsqueda cerca de la frontera.
-\end{enumerate}
-Adicionalmente, se registra un mejor individuo histórico $\Xbest_{\mathrm{hist}}$ con las reglas de factibilidad de Deb~\cite{deb2000constraint}. Este individuo se reporta como resultado de la corrida, pero no interviene en la búsqueda.
+\subsection{Stochastic Ranking}
+Dada una población con valores objetivo $f_k$ y violaciones $\phi_k$ (ec.~\eqref{eq:phi}), el procedimiento de Runarsson y Yao~\cite{runarsson2000sr} realiza hasta $M$ barridos de una burbuja estocástica sobre la lista de $M$ individuos. En cada barrido se recorren los pares adyacentes $(j,j+1)$ y se sortea $u\sim U(0,1)$. Si ambos individuos son factibles ($\phi=0$) o $u<\Pf$, el par se compara por $f$; en otro caso, por $\phi$. El peor según el criterio elegido se desplaza a la derecha, y el barrido concluye anticipadamente si no hubo intercambios (Algoritmo~\ref{alg:sr}).
 
-\subsubsection{Detalles de implementación}
-Los individuos que salen del dominio se recortan a la frontera ($\mathbf{x}\gets\min(\max(\mathbf{x},\mathbf{lb}),\mathbf{ub})$). La factibilidad es estricta: $\phi=0$ solo si todas las $g_i\le0$, sin tolerancia. La división por cero de $g_2$ del resorte se penaliza con un valor muy grande ($10^{10}$). Los coeficientes $\mathbf{A}$ y $\mathbf{C}$ se muestrean por ballena y por dimensión (matrices $N\times D$), y la elección entre rodeo y exploración se decide por dimensión con $\lvert A_{ij}\rvert\ge1$, mientras que la espiral se elige por ballena con $p_i\ge0.5$. En el artículo original $\mathbf{A}$ y $\mathbf{C}$ se tratan como escalares por ballena; aquí se muestrean por dimensión, con un valor aleatorio independiente por componente, como decisión de diseño para aumentar la diversidad de los movimientos de los hijos.
-
-El algoritmo~\ref{alg:woasr} resume el procedimiento completo. Con $N=30$ y $T=500$ cada corrida realiza $30+500\times30=15\,030$ evaluaciones de la función objetivo y las restricciones.
+Cuando $\Pf$ es pequeño, las comparaciones entre pares con alguna violación se resuelven casi siempre por $\phi$ y la lista se ordena como una jerarquía de factibilidad. Cuando $\Pf\to1$, el orden depende casi por completo de $f$ y los infactibles con objetivo bajo pueden ocupar los primeros lugares.
 
 \begin{algorithm}[t]
 \caption{WOA con Jerarquías Estocásticas (WOA-SR)}\label{alg:woasr}
-\small
+\footnotesize
 \begin{algorithmic}[1]
 \Require problema $(f,g_1..g_m,\mathbf{lb},\mathbf{ub})$, $\Pf$, semilla, $N$, $T$, $b$
 \Ensure mejor solución histórica $\Xbest_{\mathrm{hist}}$
-\State inicializar generador con la semilla
+\State inicializar el generador con la semilla
 \State $\mathbf{X}\gets \mathbf{lb}+U(0,1)^{N\times D}\odot(\mathbf{ub}-\mathbf{lb})$
 \State $(f,\phi)\gets \textsc{Evaluar}(\mathbf{X})$ \Comment{$\phi=\sum\max(0,g_i)^2$}
-\State actualizar $\Xbest_{\mathrm{hist}}$ con reglas de Deb; registrar generación 0
+\State actualizar $\Xbest_{\mathrm{hist}}$ (Deb); registrar generación 0
 \For{$t \gets 0$ \textbf{hasta} $T-1$}
-  \State $a\gets 2-2t/T$;\quad $a_2\gets -1-t/T$
-  \State $I\gets \textsc{SR}(f,\phi,\Pf)$ \Comment{alg.~\ref{alg:sr}}
-  \State $\Xbest\gets \mathbf{X}[I[1]]$ \Comment{líder}
-  \State muestrear $\mathbf{r}_1,\mathbf{r}_2\sim U(0,1)^{N\times D}$, $p\sim U(0,1)^N$, $l\sim U(a_2,1)^N$ y $k_i\sim U\{1..N\}$
+  \State $a\gets 2-2t/T$;\; $a_2\gets -1-t/T$
+  \State $I\gets \textsc{SR}(f,\phi,\Pf)$;\; $\Xbest\gets \mathbf{X}[I[1]]$ \Comment{líder}
+  \State muestrear $\mathbf{r}_1,\mathbf{r}_2\sim U(0,1)^{N\times D}$, $p_i\sim U(0,1)$, $l_i\sim U(a_2,1)$, $k_i\sim U\{1..N\}$
   \State $\mathbf{A}\gets 2a\mathbf{r}_1-a$;\; $\mathbf{C}\gets 2\mathbf{r}_2$
   \For{$i\gets1$ \textbf{hasta} $N$}
     \If{$p_i\ge 0.5$}
@@ -232,24 +194,19 @@ El algoritmo~\ref{alg:woasr} resume el procedimiento completo. Con $N=30$ y $T=5
       \EndFor
     \EndIf
   \EndFor
-  \State $\mathbf{H}\gets\mathrm{recortar}(\mathbf{H},\mathbf{lb},\mathbf{ub})$
-  \State $(f_H,\phi_H)\gets \textsc{Evaluar}(\mathbf{H})$
-  \State actualizar $\Xbest_{\mathrm{hist}}$ con $\mathbf{H}$ (reglas de Deb)
+  \State $\mathbf{H}\gets\textsc{Recortar}(\mathbf{H},\mathbf{lb},\mathbf{ub})$;\; $(f_H,\phi_H)\gets \textsc{Evaluar}(\mathbf{H})$
+  \State actualizar $\Xbest_{\mathrm{hist}}$ con $\mathbf{H}$ (Deb)
   \State $\mathbf{U}\gets[\mathbf{X};\mathbf{H}]$;\; $(f_U,\phi_U)\gets[(f,\phi);(f_H,\phi_H)]$
   \State $I\gets \textsc{SR}(f_U,\phi_U,\Pf)$ \Comment{$2N$ individuos}
-  \State $\mathbf{X},f,\phi \gets$ los primeros $N$ según $I$
-  \State registrar generación $t+1$
+  \State $\mathbf{X},f,\phi \gets$ los primeros $N$ según $I$;\; registrar $t+1$
 \EndFor
 \State \Return $\Xbest_{\mathrm{hist}}$
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Mejor histórico y reglas de Deb}
-El mejor individuo histórico es el resultado que se reporta de cada corrida. Su actualización usa la comparación del algoritmo~\ref{alg:deb}, determinista y distinta del ordenamiento estocástico. Esto separa dos funciones: el SR dirige la \emph{búsqueda} y las reglas de Deb definen el \emph{resultado}. Una consecuencia directa es que una corrida puede terminar con una población sin factibles y aun así reportar una solución factible hallada antes, que es lo que sucede con $\Pf=0.8$.
-
 \begin{algorithm}[t]
 \caption{Comparación de Deb para el mejor histórico}\label{alg:deb}
-\small
+\footnotesize
 \begin{algorithmic}[1]
 \Require $(f_a,\phi_a)$ candidato, $(f_b,\phi_b)$ mejor actual
 \Ensure \textsc{verdadero} si $a$ es mejor que $b$
@@ -261,23 +218,31 @@ El mejor individuo histórico es el resultado que se reporta de cada corrida. Su
 \end{algorithmic}
 \end{algorithm}
 
+\subsection{Integración WOA--SR}
+La propuesta mantiene intactos los operadores de movimiento del WOA y sustituye la noción de «mejor» por la posición en el ordenamiento estocástico en dos puntos:
+\begin{enumerate}
+\item \textbf{Elección del líder.} En cada iteración se ordena la población actual con SR y se toma el primer individuo como $\Xbest$ de las ecs.~\eqref{eq:encirc}--\eqref{eq:explor}. El líder se recalcula en cada generación; no es el mejor histórico.
+\item \textbf{Selección de supervivientes $\mu+\lambda$.} Las $N$ ballenas generan $N$ hijos. Se concatenan los $2N$ individuos, se ordenan con SR y sobreviven los primeros $N$. Así, individuos no factibles con buen objetivo pueden sobrevivir (con probabilidad que depende de $\Pf$) y mantener la búsqueda cerca de la frontera.
+\end{enumerate}
+Adicionalmente se registra un mejor individuo histórico $\Xbest_{\mathrm{hist}}$ con las reglas de Deb~\cite{deb2000constraint} (Algoritmo~\ref{alg:deb}). Este individuo se reporta como resultado de la corrida, pero no interviene en la búsqueda: el SR dirige la \emph{búsqueda} y las reglas de Deb definen el \emph{resultado}. Una consecuencia directa es que una corrida puede terminar con una población sin factibles y aun así reportar una solución factible hallada antes, que es lo que sucede con $\Pf=0.8$. El Algoritmo~\ref{alg:woasr} resume el procedimiento completo.
+
+\emph{Detalles de implementación.} Los individuos fuera del dominio se recortan a la frontera. La factibilidad es estricta: $\phi=0$ solo si todas las $g_i\le0$, sin tolerancia. La división por cero de $g_2$ del resorte se penaliza con un valor muy grande ($10^{10}$). Los coeficientes $\mathbf{A}$ y $\mathbf{C}$ se muestrean por ballena y por dimensión, la elección entre rodeo y exploración se decide por dimensión con $\lvert A_{ij}\rvert\ge1$, y la espiral se elige por ballena con $p_i\ge0.5$. En el artículo original $A$ y $C$ son escalares por ballena; aquí se muestrean por dimensión como decisión de diseño para aumentar la diversidad de los hijos (con escalares, la viga se estancaba en $f\approx3.7$ en pruebas preliminares). Con $N=30$ y $T=500$ cada corrida realiza $30+500\times30=15\,030$ evaluaciones.
+
 \subsection{Papel de los operadores del WOA bajo restricciones}
-El movimiento en espiral (ec.~\eqref{eq:espiral}) coloca al hijo en torno al líder con una amplitud proporcional a $\lvert\Xbest-\mathbf{X}_i\rvert$; si el líder es factible y está en la frontera, genera candidatos que oscilan a ambos lados de ella, por lo que una fracción de los hijos es infactible de manera natural. El rodeo (ec.~\eqref{eq:encirc}) contrae a la población hacia el líder a medida que $a\to0$, y es el responsable de la explotación final. La búsqueda de presa (ec.~\eqref{eq:explor}) es la única fuente de diversidad que no depende del líder; se activa con $\lvert A_{ij}\rvert\ge1$, y como $A_{ij}=2ar_{1}-a$ pertenece a $[-a,a]$, esa condición solo puede darse mientras $a\ge1$, es decir, en la primera mitad de las iteraciones ($t\le T/2$). En la segunda mitad no hay exploración basada en compañeras, solo espiral y rodeo hacia el líder. Esto tiene una implicación para el manejo de restricciones: si hacia la mitad de la búsqueda el líder está en una región infactible (como ocurre con $\Pf=0.8$), nada en el resto de la ejecución puede sacarlo de ahí salvo el ordenamiento estocástico, que depende de $\Pf$. De ahí que el parámetro que controla la factibilidad sea decisivo en este algoritmo.
+El movimiento en espiral coloca al hijo en torno al líder con amplitud proporcional a $\lvert\Xbest-\mathbf{X}_i\rvert$; si el líder es factible y está en la frontera, genera candidatos a ambos lados de ella, por lo que una fracción de los hijos es infactible de manera natural. El rodeo contrae la población hacia el líder cuando $a\to0$ y es el responsable de la explotación final. La búsqueda de presa es la única fuente de diversidad que no depende del líder; como $A_{ij}\in[-a,a]$, la condición $\lvert A_{ij}\rvert\ge1$ solo puede darse mientras $a\ge1$, es decir, en la primera mitad de las iteraciones. Esto tiene una implicación para el manejo de restricciones: si hacia la mitad de la búsqueda el líder está en una región infactible (como ocurre con $\Pf=0.8$), nada en el resto de la ejecución puede sacarlo de ahí salvo el ordenamiento estocástico, que depende de $\Pf$.
 
 \subsection{Efecto de $\Pf$ sobre la comparación de un par}\label{sec:efecto}
-Conviene precisar qué implica el parámetro en una comparación individual. Sean dos individuos adyacentes $a$ (factible, con objetivo $f_a$) y $c$ (infactible, con objetivo $f_c$). Como no ambos son factibles, la comparación se hace por $f$ con probabilidad $\Pf$ y por $\phi$ con probabilidad $1-\Pf$. Por $\phi$ gana siempre el factible, pues $\phi_a=0<\phi_c$. Por $f$ gana el infactible si $f_c<f_a$. Entonces
+Sean dos individuos adyacentes: $a$ (factible, objetivo $f_a$) y $c$ (infactible, objetivo $f_c$). Como no ambos son factibles, la comparación se hace por $f$ con probabilidad $\Pf$ y por $\phi$ con probabilidad $1-\Pf$. Por $\phi$ gana siempre el factible; por $f$ gana el infactible si $f_c<f_a$. Entonces
 \begin{equation}
-\Pr[\text{gana el infactible}]=\Pf\cdot\mathbb{1}[f_c<f_a],
+\Pr[\text{gana el infactible}]=\Pf\cdot\mathbf{1}[f_c<f_a],
 \end{equation}
-y el factible gana con probabilidad al menos $1-\Pf$. Con $\Pf=0.2$ un infactible solo supera a un factible en una de cada cinco comparaciones (y únicamente si su objetivo es mejor); con $\Pf=0.8$ lo supera en cuatro de cada cinco. Dado que, en los problemas estudiados, la región infactible contiene puntos con $f$ mucho menor que el óptimo restringido, el cociente $\Pf/(1-\Pf)$ es una medida natural de la presión que ejerce el objetivo frente a la factibilidad: $0.25$, $0.82$ y $4$ para $\Pf=0.2$, $0.45$ y $0.8$, respectivamente. La burbuja repite hasta $M$ barridos, por lo que el efecto se acumula: un infactible muy bueno en $f$ puede avanzar varias posiciones si gana comparaciones consecutivas, mientras que un factible solo retrocede si pierde frente a vecinos de menor $f$ en comparaciones resueltas por objetivo.
-
-El costo de una llamada al ordenamiento es $O(M^2)$ comparaciones en el peor caso; como en cada generación se llama una vez con $M=N=30$ (líder) y otra con $M=2N=60$ (supervivientes), el costo de ordenamiento es despreciable frente a la evaluación de las restricciones de la viga.
+y el factible gana con probabilidad al menos $1-\Pf$. Dado que en los problemas estudiados la región infactible contiene puntos con $f$ mucho menor que el óptimo restringido (sección~\ref{sec:estructura}), el cociente $\Pf/(1-\Pf)$ mide la presión del objetivo frente a la factibilidad: $0.25$, $0.82$ y $4$ para $\Pf=0.2$, $0.45$ y $0.8$. Como la burbuja repite hasta $M$ barridos, el efecto se acumula: un infactible muy bueno en $f$ puede avanzar varias posiciones si gana comparaciones consecutivas. El costo del ordenamiento es $O(M^2)$ con $M=30$ (líder) y $M=60$ (supervivientes), despreciable frente a la evaluación de las restricciones de la viga.
 
 \subsection{Problemas de prueba}\label{sec:problemas}
 Ambos problemas se minimizan con todas las restricciones en la forma $g_i\le0$.
 
 \subsubsection{Resorte de compresión}
-Se minimiza el peso de un resorte con tres variables: $d$ (diámetro del alambre), $D$ (diámetro medio de la espira) y $N_a$ (número de espiras activas), con $\mathbf{x}=(d,D,N_a)$. En la descripción textual del enunciado los nombres $t_1$ y $t_2$ aparecen intercambiados respecto a su fórmula; aquí se adopta la asignación consistente con las ecuaciones, que coincide con la formulación estándar. El problema es
+Se minimiza el peso con $\mathbf{x}=(d,D,N_a)$: diámetro del alambre, diámetro medio de la espira y número de espiras activas (en el enunciado, $t_1=d$, $t_2=D$, $t_3=N_a$):
 \begin{align}
 \min f(\mathbf{x}) &= (N_a+2)\,D\,d^{2}\\
 g_1 &= 1-\frac{D^{3}N_a}{71785\,d^{4}}\\
@@ -285,34 +250,36 @@ g_2 &= \frac{4D^{2}-dD}{12566\,(D d^{3}-d^{4})}+\frac{1}{5108\,d^{2}}-1\\
 g_3 &= 1-\frac{140.45\,d}{D^{2}N_a}\\
 g_4 &= \frac{D+d}{1.5}-1
 \end{align}
-con $0.05\le d\le2.0$, $0.25\le D\le1.30$ y $2.0\le N_a\le15.0$. Las restricciones corresponden a la deflexión mínima, el esfuerzo cortante, la frecuencia de oscilación y el diámetro exterior máximo. El óptimo de referencia usado es $f^*\approx0.012665$ en $(0.05169,\,0.35675,\,11.287126)$. La forma estándar fue contrastada con la documentación de NEORL~\cite{neorl}.
+con $0.05\le d\le2.0$, $0.25\le D\le1.30$ y $2.0\le N_a\le15.0$. Las restricciones corresponden a la deflexión mínima, el esfuerzo cortante, la frecuencia de oscilación y el diámetro exterior máximo. El óptimo de referencia es $f^*\approx0.012665$ en $(0.05169,\,0.35675,\,11.287126)$~\cite{coello2000penalty}.
+
+\emph{Erratas del enunciado.} Las ecuaciones del resorte en el enunciado de la práctica contienen erratas evidentes: $g_1$ trae $t_2^2$ en lugar de $t_2^3$; $g_2$ omite el término $-1$ y $g_3$ aparece como $1-140.45/(t_2^3t_3)$ en lugar de $1-140.45\,t_1/(t_2^2t_3)$; además, el texto asigna a $t_1$ el diámetro medio y a $t_2$ el del alambre, al revés de lo que implican las fórmulas y sus rangos. Evaluada en el óptimo conocido, la forma literal da $g_2=+0.091$ (infactible), mientras que la forma estándar da $\lvert g_i\rvert\sim10^{-5}$ en las restricciones activas. Por ello se adoptó la formulación estándar de la literatura.
 
 \subsubsection{Viga soldada}
-Una viga A se suelda a un elemento rígido B (acero 1010) y soporta una carga $P=6000$ lb en el extremo libre. Se minimiza el costo de fabricación. Con la nomenclatura unificada del enunciado, las variables son $x_1=h$ (altura), $x_2=l$ (longitud), $x_3=t$ (espesor) y $x_4=b$ (anchura). En la formulación estándar de la literatura~\cite{mirjalili2016woa}, $h$ es el espesor de la soldadura, $l$ la longitud de la barra sujeta, $t$ la altura de la barra y $b$ su espesor; se conservan los símbolos $x_1$--$x_4$ para evitar ambigüedad.
+Una viga A se suelda a un elemento rígido B (acero 1010) y soporta una carga $P=6000$ lb en el extremo libre; se minimiza el costo de fabricación. Con la nomenclatura del enunciado, $x_1=h$ (altura), $x_2=l$ (longitud), $x_3=t$ (espesor) y $x_4=b$ (anchura); en la formulación estándar~\cite{coello2000penalty,mirjalili2016woa}, $h$ es el espesor de la soldadura, $l$ su longitud, $t$ la altura de la barra y $b$ su espesor, y se conservan los símbolos $x_1$--$x_4$ para evitar ambigüedad.
 \begin{equation}
 \min f(\mathbf{x}) = 1.10471\,x_1^{2}x_2+0.04811\,x_3x_4\,(14+x_2)
 \end{equation}
 sujeto a
 \begin{align}
-g_1&=\tau(\mathbf{x})-\tau_{\max},\nonumber\\
-g_2&=\sigma(\mathbf{x})-\sigma_{\max},\quad g_3=x_1-x_4,\nonumber\\
-g_4&=0.10471x_1^{2}+0.04811x_3x_4(14+x_2)-5,\nonumber\\
-g_5&=0.125-x_1,\quad g_6=\delta(\mathbf{x})-\delta_{\max},\nonumber\\
-g_7&=P-P_c(\mathbf{x}).
+g_1&=\tau(\mathbf{x})-\tau_{\max}, & g_2&=\sigma(\mathbf{x})-\sigma_{\max},\\
+g_3&=x_1-x_4, & g_5&=0.125-x_1,\\
+g_6&=\delta(\mathbf{x})-\delta_{\max}, & g_7&=P-P_c(\mathbf{x}),
 \end{align}
-Las cantidades auxiliares son
-\begin{align}
-\tau &= \sqrt{(\tau')^{2}+\tau'\tau''\frac{x_2}{R}+(\tau'')^{2}},\quad \tau'=\frac{P}{\sqrt2\,x_1x_2},\nonumber\\
-\tau'' &= \frac{MR}{J},\quad M=P\!\left(L+\frac{x_2}{2}\right),\nonumber\\
-R &= \sqrt{\frac{x_2^{2}}{4}+\left(\frac{x_1+x_3}{2}\right)^{2}},\nonumber\\
-J &= 2\sqrt2\,x_1x_2\!\left[\frac{x_2^{2}}{12}+\left(\frac{x_1+x_3}{2}\right)^{2}\right],\nonumber\\
-\sigma &= \frac{6PL}{x_4x_3^{2}},\quad \delta=\frac{4PL^{3}}{E\,x_3^{3}x_4},\nonumber\\
+\begin{equation}
+g_4=0.10471x_1^{2}+0.04811x_3x_4(14+x_2)-5,
+\end{equation}
+con
+{\small\begin{align}
+\tau &= \sqrt{(\tau')^{2}+\tau'\tau''\tfrac{x_2}{R}+(\tau'')^{2}}, & \tau'&=\frac{P}{\sqrt2\,x_1x_2},\\
+\tau'' &= \frac{MR}{J}, & M&=P\!\left(L+\frac{x_2}{2}\right),\nonumber\\
+R &= \sqrt{\frac{x_2^{2}}{4}+\left(\frac{x_1+x_3}{2}\right)^{2}},\\
+J &= 2\sqrt2\,x_1x_2\!\left[\frac{x_2^{2}}{12}+\left(\frac{x_1+x_3}{2}\right)^{2}\right],\\
+\sigma &= \frac{6PL}{x_4x_3^{2}}, & \delta&=\frac{4PL^{3}}{E\,x_3^{3}x_4},\\
 P_c &= \frac{4.013E\sqrt{x_3^{2}x_4^{6}/36}}{L^{2}}\!\left(1-\frac{x_3}{2L}\sqrt{\frac{E}{4G}}\right)\!.
-\end{align}
-Las constantes son $P=6000$ lb, $L=14$ in, $E=30\times10^{6}$ psi, $G=12\times10^{6}$ psi, $\tau_{\max}=13\,600$ psi, $\sigma_{\max}=30\,000$ psi y $\delta_{\max}=0.25$ in. Los límites son $0.1\le x_1\le2$, $0.1\le x_2\le10$, $0.1\le x_3\le10$ y $0.1\le x_4\le2$. El enunciado omite el símbolo de $\delta_{\max}$ (lo escribe como $\sigma_{\max}=0.25$) y presenta un término $1/(2R)$ en $\tau$ donde la formulación estándar~\cite{neorl} usa $x_2/(2R)$; se adoptó la forma estándar, escrita arriba como $\tau'\tau''x_2/R$. El óptimo de referencia usado es $f^*\approx1.724852$ en $(0.20573,\,3.470489,\,9.036624,\,0.20573)$.
+\end{align}}
+Las constantes son $P=6000$ lb, $L=14$ in, $E=30\times10^{6}$ psi, $G=12\times10^{6}$ psi, $\tau_{\max}=13\,600$ psi, $\sigma_{\max}=30\,000$ psi y $\delta_{\max}=0.25$ in. Los límites son $0.1\le x_1\le2$, $0.1\le x_2\le10$, $0.1\le x_3\le10$ y $0.1\le x_4\le2$.
 
-\subsection{Parámetros y su justificación}\label{sec:params}
-La tabla~\ref{tab:param} resume la configuración. Los valores de $N$ y $T$ se tomaron del rango empleado en el artículo del WOA, que usa 10 agentes para el resorte, 20 para la viga y 500 iteraciones~\cite{mirjalili2016woa}; se eligió $N=30$ como valor intermedio, que además da diversidad suficiente para la selección $\mu+\lambda$ con SR (pues el ordenamiento actúa sobre $2N=60$ individuos). El umbral $0.5$ para alternar espiral y rodeo y el decaimiento lineal de $a$ son los del algoritmo original. El valor $b=1$ es el usado habitualmente en implementaciones del WOA; el artículo solo indica que es una constante. Los valores de $\Pf$ son los exigidos por la práctica; $0.45$ es el recomendado por Runarsson y Yao~\cite{runarsson2000sr}, $0.2$ representa una presión alta hacia la factibilidad y $0.8$, una presión alta hacia el objetivo. Las 30 corridas por caso cumplen el mínimo de la práctica (20 en la parte experimental y al menos 30 en el reporte). Todas las corridas usan las semillas $2024+k$, $k=0,\dots,29$, idénticas para cada $\Pf$, lo que permite una comparación pareada de la inicialización.
+\emph{Erratas del enunciado.} El enunciado lista $\tau_{\max}=13\,600$, $30\,000$ y $\delta_{\max}=0.25$ sin asignar el segundo valor a $\sigma_{\max}$ ni el tercero a $\delta_{\max}$; se interpretó $\sigma_{\max}=30\,000$ psi y $\delta_{\max}=0.25$ in. Además, presenta en $\tau$ el término $1/(2R)$ donde la formulación estándar~\cite{neorl} usa $x_2/(2R)$; con el término literal, el esfuerzo cortante del óptimo conocido resulta $12\,420$ psi en lugar de $13\,600$ psi (subestima la restricción), por lo que se usó la forma estándar. El óptimo de referencia es $f^*\approx1.724852$ en $(0.20573,\,3.470489,\,9.036624,\,0.20573)$.
 
 \begin{table}[t]
 \centering
@@ -326,7 +293,7 @@ Ballenas $N$ & 30 \\
 Generaciones $T$ & 500 \\
 Evaluaciones por corrida & 15\,030 \\
 Constante de espiral $b$ & 1.0 \\
-Umbral espiral/rodeo & $p<0.5$ \\
+Umbral espiral/rodeo & $p<0.5$ rodeo/búsqueda \\
 $a$ & $2\to0$ lineal \\
 $l$ & $U(a_2,1)$, $a_2:-1\to-2$ \\
 $\Pf$ & $\{0.2,\,0.45,\,0.8\}$ \\
@@ -338,58 +305,90 @@ Factibilidad & estricta, $\phi=0$ \\
 \end{tabular}
 \end{table}
 
+\subsection{Parámetros y su justificación}\label{sec:params}
+La Tabla~\ref{tab:param} resume la configuración. Se eligió $N=30$ ballenas y $T=500$ generaciones, un presupuesto habitual en los experimentos con WOA y suficiente para problemas de 3 y 4 variables; $N=30$ además da diversidad adecuada para la selección $\mu+\lambda$, pues el ordenamiento actúa sobre $2N=60$ individuos. El umbral $0.5$ para alternar espiral y rodeo y el decaimiento lineal de $a$ son los del algoritmo original. El valor $b=1$ es el usado habitualmente en las implementaciones del WOA; el artículo solo indica que es una constante. Los valores de $\Pf$ son los exigidos por la práctica: $0.45$ es el recomendado por Runarsson y Yao~\cite{runarsson2000sr}, $0.2$ representa una presión alta hacia la factibilidad y $0.8$ una presión alta hacia el objetivo. Las 30 corridas por caso cumplen las 20 de la parte experimental y las 30 del reporte. Todas las corridas usan las semillas $2024+k$, $k=0,\dots,29$, idénticas para cada $\Pf$, lo que permite comparar de forma pareada la inicialización.
+
+\subsection{Arquitectura modular e interfaz gráfica}
+El sistema se organizó en módulos independientes en Python con \texttt{numpy} y \texttt{matplotlib}: \texttt{estructuras.py} define las clases de datos compartidas (\texttt{ProblemaOptimizacion}, \texttt{ResultadoCorrida}, \texttt{ResumenExperimento}); \texttt{problemas.py} implementa las funciones objetivo, restricciones y verificación de las soluciones de referencia; \texttt{woa\_jerarquias.py} ejecuta el algoritmo WOA--SR con generadores aleatorios aislados por semilla; \texttt{experimentos.py} coordina las corridas paralelas por proceso y resume las estadísticas; y \texttt{tablas.py}, \texttt{graficas.py} y \texttt{main.py} automatizan la generación de salidas reproducibles (CSV, \LaTeX, archivo binario de respaldo y figuras).
+
+Adicionalmente, \texttt{gui.py} provee una interfaz gráfica en \texttt{tkinter} que permite configurar el problema, $\Pf$, tamaño de población, iteraciones, parámetro $b$ y semilla, ejecutar una corrida o superponer los tres valores de $\Pf$ en un hilo en segundo plano, inspeccionar la curva de convergencia (con escala lineal o logarítmica y marcas en generaciones infactibles), revisar la proporción de factibles, verificar el cumplimiento individual de cada restricción $g_i(\mathbf{x})\le0$ y consultar la tabla completa de resultados experimentales.
+
 %==============================================================
 \section{Pruebas y resultados}\label{sec:res}
 
 \subsection{Protocolo experimental}
-Para cada uno de los seis casos (2 problemas $\times$ 3 valores de $\Pf$) se ejecutaron 30 corridas independientes con generadores de números aleatorios distintos. De cada corrida se registra el mejor individuo histórico (reglas de Deb), el número de ballenas factibles en la última generación y, por generación, el mejor individuo de la población (mínimo $f$ entre los factibles o, si no hay ninguno, el de menor violación) y la proporción de factibles. La \emph{corrida mediana} de cada caso se define ordenando las 30 corridas por (no factible, $\phi$, $f$) y tomando la de la posición 16. El promedio y la desviación estándar muestral se calculan \emph{solo sobre las corridas factibles}; la columna ``Fact.'' indica cuántas fueron.
-
-Las dos advertencias metodológicas importantes son: (i) la factibilidad es estricta, sin tolerancia, y (ii) el criterio de mediana depende de la ordenación indicada y puede no coincidir con la mediana estadística de $f$ cuando hay corridas infactibles (ver sección~\ref{sec:disc}).
+Para cada uno de los seis casos (2 problemas $\times$ 3 valores de $\Pf$) se ejecutaron 30 corridas independientes con generadores de números aleatorios distintos. De cada corrida se registra el mejor individuo histórico (reglas de Deb), el número de ballenas factibles en la última generación y, por generación, el mejor individuo de la población (mínimo $f$ entre los factibles o, si no hay ninguno, el de menor violación) y la proporción de factibles. La \emph{corrida mediana} de cada caso se define ordenando las 30 corridas por (no factible, $\phi$, $f$) y tomando la de la posición 16. El promedio y la desviación estándar muestral se calculan \emph{solo sobre las corridas factibles}; la columna «Fact.» indica cuántas fueron. Dos advertencias: (i) la factibilidad es estricta y (ii) el criterio de mediana puede no coincidir con la mediana estadística de $f$ cuando hay corridas infactibles.
 
 \subsection{Resultados numéricos}
-La tabla~\ref{tab:resultados} presenta los resultados. En ambos problemas, $\Pf=0.2$ y $\Pf=0.45$ producen soluciones factibles en las 30 corridas y valores promedio cercanos al óptimo de referencia: para el resorte, $0.013607$ y $0.013490$ frente a $f^*=0.012665$; para la viga, $1.739899$ y $1.740815$ frente a $f^*=1.724852$. Con $\Pf=0.8$ el promedio se deteriora fuertemente ($0.061434$ y $5.614305$), con solo 17/30 y 22/30 corridas factibles, y la población final contiene 0.00 individuos factibles en promedio.
+La Tabla~\ref{tab:resultados} presenta los resultados. En ambos problemas, $\Pf=0.2$ y $\Pf=0.45$ producen soluciones factibles en las 30 corridas y promedios cercanos al óptimo de referencia: para el resorte, $0.013607$ y $0.013490$ frente a $f^*=0.012665$; para la viga, $1.739899$ y $1.740815$ frente a $f^*=1.724852$. Con $\Pf=0.8$ el promedio se deteriora fuertemente ($0.061434$ y $5.614305$), con solo 17/30 y 22/30 corridas factibles, y la población final contiene 0.00 individuos factibles en promedio.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Resultados de 30 corridas independientes por problema y valor de $\Pf$. Promedio y desviación estándar (muestral) calculados solo sobre las corridas factibles (columna ``Fact.''). ``Fact. última gen.'' es el promedio, sobre las 30 corridas, de ballenas factibles (de 30) en la última generación. En negritas, el mejor promedio por problema.}\label{tab:resultados}
+\caption{Resultados de 30 corridas independientes por problema y valor de $\Pf$. Promedio y desviación estándar (muestral) del óptimo alcanzado, calculados solo sobre las corridas factibles (columna «Fact.»). «\# factibles» es el promedio, sobre las 30 corridas, de ballenas factibles (de 30) en la última generación. En negritas, el mejor promedio por problema.}\label{tab:resultados}
 \small
-\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrrcr}
 \toprule
-Problema & $\Pf$ & Óptimo (prom.) & Desv. est. & Mejor & Peor & Mediana & Fact. (k/30) & Fact. última gen. \\
+Problema & $\Pf$ & Óptimo (prom.) & Desv. est. & Mejor & Peor & Mediana & Fact. (k/30) & \# factibles \\
 \midrule
-Resorte de compresión & 0.2 & 0.013607 & $1.029\times10^{-3}$ & 0.012690 & 0.015785 & 0.013208 & 30/30 & 30.00 \\
+Resorte & 0.2 & 0.013607 & $1.029\times10^{-3}$ & 0.012690 & 0.015785 & 0.013208 & 30/30 & 30.00 \\
  & 0.45 & \textbf{0.013490} & $1.465\times10^{-3}$ & 0.012679 & 0.017781 & 0.012879 & 30/30 & 29.17 \\
  & 0.8 & 0.061434 & $4.773\times10^{-2}$ & 0.016685 & 0.172954 & 0.049494 & 17/30 & 0.00 \\
 \midrule
-Viga soldada & 0.2 & \textbf{1.739899} & $1.283\times10^{-2}$ & 1.727614 & 1.781840 & 1.735996 & 30/30 & 30.00 \\
+Viga & 0.2 & \textbf{1.739899} & $1.283\times10^{-2}$ & 1.727614 & 1.781840 & 1.735996 & 30/30 & 30.00 \\
  & 0.45 & 1.740815 & $1.600\times10^{-2}$ & 1.726696 & 1.784633 & 1.734246 & 30/30 & 29.43 \\
  & 0.8 & 5.614305 & $1.539\times10^{0}$ & 2.640362 & 8.671877 & 5.321693 & 22/30 & 0.00 \\
 \bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{table*}
 
-La mejor solución factible del resorte se obtuvo con $\Pf=0.45$ (semilla 2032): $(d,D,N_a)=(0.05132273,\allowbreak\,0.34785256,\allowbreak\,11.83820868)$, $f=0.01267928$, $\phi=0$, a $0.113$\pc{} del valor de referencia; sus restricciones valen $g=(-4.58\times10^{-4},\allowbreak\,-2.67\times10^{-4},\allowbreak\,-4.032,\allowbreak\,-0.734)$, con $g_1$ y $g_2$ casi activas. Para la viga, también con $\Pf=0.45$ (semilla 2033): $(x_1,x_2,x_3,x_4)=(0.20515417,\allowbreak\,3.48383774,\allowbreak\,9.04058911,\allowbreak\,0.20576244)$ con $f=1.72669600$, $0.107$\pc{} sobre la referencia, con $g_3=x_1-x_4=-6.08\times10^{-4}$ casi activa.
+\begin{table*}[t]
+\centering
+\caption{Mejor solución factible obtenida en cada problema y valor de $\Pf$, con su semilla y error relativo respecto a $f^*$.}\label{tab:mejores}
+\small
+\begin{tabular}{llcrrrr}
+\toprule
+Problema & $\Pf$ & Semilla & Vector solución $\mathbf{x}^*$ & Mejor $f(\mathbf{x})$ & $f^*$ ref. & Error rel. (\%) \\
+\midrule
+Resorte & 0.2 & 2037 & (0.052280, 0.371049, 10.512606) & 0.012690 & 0.012665 & 0.196 \\
+ & 0.45 & 2032 & (0.051323, 0.347853, 11.838209) & 0.012679 & 0.012665 & 0.113 \\
+ & 0.8 & 2046 & (0.064075, 0.706349, 3.753372) & 0.016685 & 0.012665 & 31.739 \\
+\midrule
+Viga & 0.2 & 2039 & (0.204983, 3.486045, 9.050119, 0.205662) & 1.727614 & 1.724852 & 0.160 \\
+ & 0.45 & 2033 & (0.205154, 3.483838, 9.040589, 0.205762) & 1.726696 & 1.724852 & 0.107 \\
+ & 0.8 & 2053 & (0.270792, 3.879917, 6.739460, 0.401232) & 2.640362 & 1.724852 & 53.078 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-Con respecto al artículo del WOA~\cite{mirjalili2016woa}, que reporta $0.0127\pm0.0003$ en el resorte (4\,410 evaluaciones) y $1.7320\pm0.0226$ en la viga (9\,900 evaluaciones), los promedios aquí son algo peores, pero el mejor valor de la viga ($1.726696$) es inferior al mejor reportado allí ($1.730499$), y el del resorte ($0.012679$) es comparable a $0.0126763$. Esta comparación es solo indicativa: el artículo original maneja las restricciones con pena de muerte, usa otro presupuesto de evaluaciones y difiere en detalles de operadores.
+La mejor solución factible del resorte se obtuvo con $\Pf=0.45$ (semilla 2032): $(d,D,N_a)=(0.05132273,\allowbreak\,0.34785256,\allowbreak\,11.83820868)$, $f=0.01267928$, a $0.113$\pc{} de la referencia, con restricciones $g=(-4.58\times10^{-4},\allowbreak\,-2.67\times10^{-4},\allowbreak\,-4.032,\allowbreak\,-0.734)$, de modo que $g_1$ y $g_2$ están casi activas. Para la viga, también con $\Pf=0.45$ (semilla 2033): $(x_1,\dots,x_4)=(0.20515417,\allowbreak\,3.48383774,\allowbreak\,9.04058911,\allowbreak\,0.20576244)$ con $f=1.726696$, $0.107$\pc{} sobre la referencia; $g_3=x_1-x_4=-6.08\times10^{-4}$ está casi activa y $g_1$, $g_2$ y $g_7$ quedan a menos de $0.1$\pc{} de su cota.
+
+La Tabla~\ref{tab:mejores} detalla el mejor vector solución factible alcanzado en cada una de las seis configuraciones. Para $\Pf=0.2$ y $\Pf=0.45$, los mejores costos quedan por debajo del $0.2$\pc{} de error relativo respecto a $f^*$, mientras que con $\Pf=0.8$ incluso la mejor corrida factible presenta errores de $31.74$\pc{} en el resorte y $53.08$\pc{} en la viga. La Figura~\ref{fig:box} muestra la distribución del costo final de las corridas factibles: tanto en el resorte como en la viga se observa la fuerte concentración de $\Pf=0.2$ y $\Pf=0.45$ junto a la referencia $f^*$ (con algunos valores atípicos moderados en $\Pf=0.45$), en contraste con la gran dispersión y el desplazamiento hacia valores altos de $\Pf=0.8$.
+
+Como contexto, Mirjalili y Lewis~\cite{mirjalili2016woa} reportan como mejores soluciones del WOA $0.012676$ (resorte) y $1.730499$ (viga). El mejor valor obtenido aquí para la viga ($1.726696$) es inferior y el del resorte ($0.012679$) es comparable. La comparación es solo indicativa: el artículo original maneja las restricciones con pena de muerte, usa otro presupuesto de evaluaciones y difiere en detalles de los operadores (rango de $l$, coeficientes por dimensión, selección $\mu+\lambda$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{boxplot_costos.png}
+\caption{Distribución del mejor costo final alcanzado en las corridas factibles por problema y $\Pf$ (escala logarítmica). Entre paréntesis se indica la fracción de corridas factibles.}\label{fig:box}
+\end{figure*}
 
 \subsection{Gráficas de convergencia}
-Las figuras~\ref{fig:conv_resorte} y~\ref{fig:conv_viga} muestran la convergencia del mejor individuo de cada generación en la corrida mediana de cada $\Pf$, superpuestas por problema; los puntos marcados con $\times$ corresponden a generaciones cuyo mejor individuo es no factible. Las corridas medianas son las de semillas 2026, 2042 y 2047 (resorte) y 2028, 2050 y 2043 (viga) para $\Pf=0.2,0.45,0.8$, respectivamente; al cambiar la semilla entre $\Pf$, las medianas no están pareadas.
+Las Figuras~\ref{fig:conv_resorte} y~\ref{fig:conv_viga} muestran la convergencia del mejor individuo de cada generación en la corrida mediana de cada $\Pf$, superpuestas por problema; las marcas $\times$ corresponden a generaciones cuyo mejor individuo es no factible. Las corridas medianas son las de semillas 2026, 2042 y 2047 (resorte) y 2028, 2050 y 2043 (viga) para $\Pf=0.2,\,0.45,\,0.8$; al cambiar la semilla entre valores de $\Pf$, las medianas no están pareadas.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{convergencia_resorte.png}
-\caption{Convergencia en la corrida mediana para el resorte de compresión ($y$ en escala logarítmica; línea punteada: $f^*=0.012665$). Marcas $\times$: mejor individuo no factible.}\label{fig:conv_resorte}
+\includegraphics[width=\columnwidth]{convergencia_resorte.png}
+\caption{Convergencia en la corrida mediana, resorte de compresión ($y$ logarítmico). Marcas $\times$: mejor individuo no factible.}\label{fig:conv_resorte}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{convergencia_viga.png}
-\caption{Convergencia en la corrida mediana para la viga soldada (línea punteada: $f^*=1.724852$). Marcas $\times$: mejor individuo no factible.}\label{fig:conv_viga}
+\includegraphics[width=\columnwidth]{convergencia_viga.png}
+\caption{Convergencia en la corrida mediana, viga soldada ($y$ logarítmico). Marcas $\times$: mejor individuo no factible.}\label{fig:conv_viga}
 \end{figure}
 
 \subsection{Evolución del mejor individuo promedio}
-La tabla~\ref{tab:evol} muestra el mejor valor histórico promedio de las 30 corridas en cuatro generaciones. Para $\Pf=0.2$ y $0.45$ la reducción respecto al inicio es de más de un orden de magnitud en el resorte (de $\approx0.05$ a $\approx0.0135$) y de $\approx5.6$ a $\approx1.74$ en la viga. En el resorte, $\Pf=0.2$ va por delante en la generación 10 ($0.01771$ frente a $0.01830$); en la viga ocurre lo contrario ($3.76$ frente a $3.39$). En el resorte, $\Pf=0.45$ adelanta a $\Pf=0.2$ desde la generación 50 ($0.01420$ frente a $0.01548$), lo cual es consistente con la ventaja de explorar la frontera con algunos infactibles. Para $\Pf=0.8$, el valor promedio es prácticamente constante ($0.0612$ en el resorte desde la generación 10; $6.0629$ en la viga), señal de que el mejor histórico nunca mejora: se queda con el mejor punto factible de la inicialización.
+La Tabla~\ref{tab:evol} muestra el mejor valor histórico promedio de las 30 corridas en cuatro generaciones, y la Figura~\ref{fig:hist} ilustra su trayectoria completa junto con la banda intercuartil (percentiles 25 a 75). Para $\Pf=0.2$ y $0.45$ la reducción respecto al inicio es de más de un orden de magnitud en el resorte (de $\approx0.05$ a $\approx0.0135$) y de $\approx5.6$ a $\approx1.74$ en la viga. En el resorte, $\Pf=0.2$ va por delante en la generación 10 ($0.01771$ frente a $0.01830$); en la viga ocurre lo contrario ($3.76$ frente a $3.39$). En el resorte, $\Pf=0.45$ adelanta a $\Pf=0.2$ desde la generación 50 ($0.01420$ frente a $0.01548$), lo cual es consistente con la ventaja de explorar la frontera con algunos infactibles. Para $\Pf=0.8$ el promedio es prácticamente constante ($0.0612$ en el resorte desde la generación 10; $6.0629$ en la viga) y la banda intercuartil permanece plana, señal de que el mejor histórico no mejora tras las primeras generaciones.
 
 \begin{table}[t]
 \centering
@@ -404,40 +403,10 @@ Resorte & 0.2 & 0.01771 & 0.01548 & 0.01467 & 0.01361 \\
  & 0.8 & 0.06116 & 0.06131 & 0.06120 & 0.06120 \\
 Viga & 0.2 & 3.76228 & 2.44788 & 1.98263 & 1.73990 \\
  & 0.45 & 3.38880 & 2.43367 & 2.16610 & 1.74082 \\
- & 0.8 & 6.06290 & -- & -- & -- \\
+ & 0.8 & 6.06290 & 6.06290 & 6.06290 & 6.06290 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Comparación con el WOA original}
-La tabla~\ref{tab:paper} confronta los resultados con los reportados en el artículo del WOA~\cite{mirjalili2016woa}. Los promedios del presente trabajo son entre 6\pc{} y 7\pc{} peores en el resorte y 0.5\pc{} en la viga, aunque se usa un presupuesto de 15\,030 evaluaciones frente a 4\,410 y 9\,900 en el original; las diferencias de operadores (rango de $l$, coeficientes por dimensión, selección $\mu+\lambda$) y de manejo de restricciones impiden una comparación estricta. Además, aquí se exige $\phi=0$ sin tolerancia, lo que puede penalizar el promedio en el resorte, donde la región factible cercana al óptimo es muy estrecha.
-
-\begin{table}[t]
-\centering
-\caption{Comparación con los resultados del WOA original.}\label{tab:paper}
-\small
-\begin{tabular}{lcc}
-\toprule
- & Resorte & Viga \\
-\midrule
-WOA original~\cite{mirjalili2016woa} (prom.) & 0.0127 & 1.7320 \\
-WOA-SR $\Pf=0.2$ (prom.) & 0.013607 & 1.739899 \\
-WOA-SR $\Pf=0.45$ (prom.) & 0.013490 & 1.740815 \\
-Mejor WOA original & 0.0126763 & 1.730499 \\
-Mejor WOA-SR & 0.012679 & 1.726696 \\
-Evaluaciones (original / aquí) & 4\,410 / 15\,030 & 9\,900 / 15\,030 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Descripción por caso de las corridas medianas}
-Se resumen las seis corridas medianas. \emph{Resorte, $\Pf=0.2$} (semilla 2026): factible desde la generación 5, mejor inicial $0.051792$ y final $0.013264$. \emph{Resorte, $\Pf=0.45$} (semilla 2042): el mejor individuo inicial es infactible ($0.036967$), pasa a $0.017348$ en la generación 10 y a $0.013355$ en la 100, y termina en $0.012902$; la población oscila entre 93.3\pc{} y 100\pc{} de factibles. \emph{Resorte, $\Pf=0.8$} (semilla 2047): solo las generaciones 0 y 1 tienen un mejor individuo factible ($0.166127$) y desde ahí el mejor es infactible. \emph{Viga, $\Pf=0.2$} (semilla 2028): $5.571998$, $3.898958$ (g10), $1.872804$ (g50) y $1.736837$ (g500). \emph{Viga, $\Pf=0.45$} (semilla 2050): $2.401771$ (g10), $2.358485$ (g100), $1.877936$ (g200) y $1.734254$ (g500). \emph{Viga, $\Pf=0.8$} (semilla 2043): solo la generación 1 con mejor factible ($6.566089$) y después un mejor infactible con $f\approx0.0079$.
-
-\subsection{Reproducibilidad}
-Cada corrida usa un generador independiente inicializado con su semilla, por lo que los resultados se pueden regenerar con el mismo código y las mismas semillas; las corridas se paralelizan por proceso sin afectar la reproducibilidad. Los datos completos (180 filas) se guardan en un archivo de resultados con el problema, $\Pf$, semilla, mejor $f$, violación, número de factibles de la última generación, tiempo y vector solución.
-
-\subsection{Proporción de individuos factibles por generación}
-La tabla~\ref{tab:prop} muestra el porcentaje de ballenas factibles en la corrida mediana de cada caso en generaciones seleccionadas. Las figuras~\ref{fig:prop_resorte} y~\ref{fig:prop_viga} la presentan para todas las generaciones, y las figuras~\ref{fig:comp_resorte} y~\ref{fig:comp_viga} comparan los tres valores de $\Pf$.
 
 \begin{table}[t]
 \centering
@@ -458,29 +427,36 @@ Viga & 0.2 & 3.3 & 46.7 & 100 & 100 & 100 & 100 & 100 \\
 \end{tabular}
 \end{table}
 
-Al promediar las 30 corridas, el porcentaje de factibles en las generaciones 10/50/100/500 es: resorte $\Pf=0.2$: 98.7/100/\allowbreak 100/100; resorte $\Pf=0.45$: 62.7/95.1/98.8/97.2; viga $\Pf=0.2$: 96.0/100/100/100; viga $\Pf=0.45$: 87.4/96.2/97.1/98.1; y $0$ en todas las generaciones para $\Pf=0.8$. La población inicial es factible en promedio solo en 1.0\pc{} (resorte) y 2.0\pc{} (viga) de los individuos.
+\subsection{Descripción por caso de las corridas medianas}
+\emph{Resorte, $\Pf=0.2$} (semilla 2026): factible desde la generación 5; mejor inicial $0.051792$ y final $0.013264$, que se alcanza hacia la generación 25. \emph{Resorte, $\Pf=0.45$} (semilla 2042): el mejor individuo inicial es infactible ($0.036967$); pasa a $0.017348$ en la generación 10 y a $0.013355$ en la 100, y termina en $0.012902$. \emph{Resorte, $\Pf=0.8$} (semilla 2047): solo las generaciones 0 y 1 tienen un mejor individuo factible ($0.166127$); desde la 2 el mejor es infactible y cae a $0.0025$ en la generación 5. \emph{Viga, $\Pf=0.2$} (semilla 2028): $5.571998$ (g0), $3.898958$ (g10), $1.872804$ (g50) y $1.736837$ (g500). \emph{Viga, $\Pf=0.45$} (semilla 2050): $2.401771$ (g10), $2.358485$ (g100), $1.877936$ (g200) y $1.734254$ (g500). \emph{Viga, $\Pf=0.8$} (semilla 2043): ninguna población contiene individuos factibles; el mejor individuo de cada generación es infactible, con $f=0.00818$ en la generación 5 y $f\approx0.0079$ desde la 10. Su mejor histórico factible ($6.566089$) procede de un hijo generado en las primeras generaciones que no sobrevivió a la selección.
+
+\subsection{Proporción de individuos factibles por generación}
+La Tabla~\ref{tab:prop} muestra el porcentaje de ballenas factibles en la corrida mediana de cada caso. La Figura~\ref{fig:panel} presenta la proporción factible/no factible para todas las generaciones y las Figuras~\ref{fig:comp_resorte} y~\ref{fig:comp_viga} comparan los tres valores de $\Pf$. Al promediar las 30 corridas, el porcentaje de factibles en las generaciones 10/50/100/500 es: resorte $\Pf=0.2$: 98.7/100/100/100; resorte $\Pf=0.45$: 62.7/95.1/98.8/97.2; viga $\Pf=0.2$: 96.0/100/100/100; viga $\Pf=0.45$: 87.4/96.2/97.1/98.1; y 0 en todas las generaciones para $\Pf=0.8$. La población inicial es factible en promedio solo en 1.0\pc{} (resorte) y 2.0\pc{} (viga) de los individuos.
+
+\subsection{Reproducibilidad}
+Cada corrida usa un generador independiente inicializado con su semilla, por lo que los resultados se regeneran con el mismo código y las mismas semillas; las corridas se paralelizan por proceso sin afectar la reproducibilidad (se verificó que una nueva ejecución completa reproduce exactamente la Tabla~\ref{tab:resultados}). Los datos completos (180 filas) se guardan en un archivo CSV con problema, $\Pf$, semilla, mejor $f$, violación, factibles de la última generación, tiempo y vector solución. El tiempo medio por corrida fue de 2.9--3.4 s para el resorte y 3.9--4.7 s para la viga, de modo que los valores son solo indicativos.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{historico_promedio.png}
+\caption{Evolución del mejor valor histórico promedio de las 30 corridas por generación, con banda intercuartil (25\pc{}--75\pc{}).}\label{fig:hist}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{proporcion_factible_panel.png}
+\caption{Porcentaje de ballenas factibles (verde) y no factibles (naranja) por generación en la corrida mediana, para cada problema y cada $\Pf$.}\label{fig:panel}
+\end{figure*}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{proporcion_factible_resorte.png}
-\caption{Resorte: porcentaje de ballenas factibles (verde) y no factibles (rojo) por generación en la corrida mediana, para cada $\Pf$.}\label{fig:prop_resorte}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.8\linewidth]{proporcion_factible_viga.png}
-\caption{Viga soldada: porcentaje de ballenas factibles y no factibles por generación en la corrida mediana, para cada $\Pf$.}\label{fig:prop_viga}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.8\linewidth]{proporcion_comparada_resorte.png}
+\includegraphics[width=\columnwidth]{proporcion_comparada_resorte.png}
 \caption{Resorte: porcentaje de factibles por generación para los tres $\Pf$ (corrida mediana).}\label{fig:comp_resorte}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{proporcion_comparada_viga.png}
+\includegraphics[width=\columnwidth]{proporcion_comparada_viga.png}
 \caption{Viga soldada: porcentaje de factibles por generación para los tres $\Pf$ (corrida mediana).}\label{fig:comp_viga}
 \end{figure}
 
@@ -488,53 +464,48 @@ Al promediar las 30 corridas, el porcentaje de factibles en las generaciones 10/
 \section{Discusión}\label{sec:disc}
 
 \subsection{¿Cuál es el comportamiento de las gráficas de convergencia para cada problema y cada valor de $\Pf$?}
-\textbf{Resorte.} Con $\Pf=0.2$ el mejor individuo desciende rápidamente (cercano a $0.0144$ en la generación 10) y se estanca en torno a $0.01326$ a partir de las generaciones 15--25; la población es 100\pc{} factible desde la generación 5, así que la búsqueda ocurre dentro de la región factible y la mejora posterior es mínima. Con $\Pf=0.45$ la curva avanza en escalones: permanece cerca de $0.0161$ hasta aproximadamente la generación 75, baja a $\approx0.0134$ entre las generaciones 100 y 200 y a $\approx0.0129$ después, con prácticamente ninguna mejora tras la generación 300. Su tramo inicial es más lento porque durante las primeras 10 generaciones la población pasa de 0\pc{} a 36.7\pc{} de factibles. Con $\Pf=0.8$ el mejor individuo de cada generación cae casi de inmediato a $\approx0.0025$, que es menor que $f^*$, y es no factible en todas las generaciones (marcas $\times$ en toda la curva); es una convergencia engañosa, pues el trazo parece una mejora pero corresponde a una región que viola las restricciones.
+\emph{Resorte.} Con $\Pf=0.2$ el mejor individuo desciende rápidamente ($0.0144$ en la generación 10) y se estanca en $0.01326$ a partir de la generación 25; la población es 100\pc{} factible desde la generación 5, así que la búsqueda ocurre dentro de la región factible y la mejora posterior es mínima. Con $\Pf=0.45$ la curva avanza en escalones: ronda $0.0161$ hasta aproximadamente la generación 50, baja a $0.0144$ en la 75 y a $\approx0.0134$ entre las generaciones 100 y 200, y a $\approx0.0129$ desde la 300, con prácticamente ninguna mejora posterior. Su tramo inicial es más lento porque durante las primeras 10 generaciones la población pasa de 0\pc{} a 36.7\pc{} de factibles. Con $\Pf=0.8$ el mejor individuo cae casi de inmediato a $\approx0.0025$, que es menor que $f^*$, y es no factible en todas las generaciones (marcas $\times$ en toda la curva): es una convergencia engañosa, pues el trazo parece una mejora pero corresponde a una región que viola las restricciones.
 
-\textbf{Viga.} Con $\Pf=0.2$ el descenso es escalonado: de $5.57$ en la generación 0 a $3.90$ en la 10, $\approx1.87$ en la 50 y $\approx1.83$ en la 200, con mejora lenta hasta $\approx1.74$ en la generación 500; la población es 100\pc{} factible desde la generación 10. Con $\Pf=0.45$ baja primero hasta $\approx2.4$ (generaciones 10--100), luego a $\approx1.88$ (200--300) y a $\approx1.76$ (400) para terminar en $1.734$; la población se mantiene entre 96.7\pc{} y 100\pc{} factible. Con $\Pf=0.8$, el mejor individuo es infactible desde la generación 2 y tiene $f\approx0.0079$, muy por debajo de $f^*$, mientras que la población pierde toda factibilidad desde la generación 5.
+\emph{Viga.} Con $\Pf=0.2$ el descenso es escalonado: de $5.57$ en la generación 0 a $3.90$ en la 10, $\approx1.87$ en la 50, $\approx1.83$ en la 200 y $1.74$ en la 500, con mejora lenta hasta el final; la población es 100\pc{} factible desde la generación 10. Con $\Pf=0.45$ baja primero hasta $\approx2.4$ (generaciones 10--100), luego a $\approx1.88$ (200--300) y a $\approx1.76$ (400) para terminar en $1.734$; la población se mantiene entre 86.7\pc{} y 100\pc{} factible. Con $\Pf=0.8$ el mejor individuo es infactible desde la generación 2, con $f\approx0.0079$ muy por debajo de $f^*$, mientras que la población pierde toda factibilidad desde la generación 5.
 
-En las dos configuraciones sin pérdida de factibilidad, el patrón es el de un WOA con exploración inicial y explotación posterior: mejora rápida seguida de escalones, asociados a que el decaimiento de $a$ reduce $\lvert A\rvert$ y activa más los movimientos hacia el líder. Las mejoras de los últimos cientos de generaciones son pequeñas en el resorte y llegan hasta el final en la viga, lo que sugiere que $T=500$ es adecuado para el primero y limita al segundo (la primera generación a menos de 1\pc{} de $f^*$ en la mediana ocurre en la 498 con $\Pf=0.2$ y en la 495 con $\Pf=0.45$).
+En las dos configuraciones sin pérdida de factibilidad, el patrón es el de un WOA con exploración inicial y explotación posterior: mejora rápida seguida de escalones, asociados a que el decaimiento de $a$ reduce $\lvert A\rvert$ y activa más los movimientos hacia el líder. Las mejoras de los últimos cientos de generaciones son pequeñas en el resorte y llegan hasta el final en la viga, lo que sugiere que $T=500$ es adecuado para el primero y limita al segundo (la primera generación a menos de 1\pc{} de $f^*$ en la corrida mediana ocurre en la 498 con $\Pf=0.2$ y en la 495 con $\Pf=0.45$).
 
 \subsection{¿A qué valor de $\Pf$ le fue mejor?}
-\textbf{Resorte:} $\Pf=0.45$ obtuvo el mejor valor, la mejor mediana y el mejor promedio ($0.012679$; $0.012879$; $0.013490$ frente a $0.012690$; $0.013208$; $0.013607$ de $\Pf=0.2$). Una prueba de permutación sobre las medias (cálculo propio, 20\,000 permutaciones) arroja $p=0.73$ entre $0.2$ y $0.45$, por lo que la diferencia no es significativa. $\Pf=0.2$ es más estable (desviación $1.03\times10^{-3}$ frente a $1.47\times10^{-3}$) y termina con 30 de 30 individuos factibles. \textbf{Viga:} $\Pf=0.45$ logra el mejor valor ($1.726696$ frente a $1.727614$) y la mejor mediana ($1.734246$ frente a $1.735996$), mientras que $\Pf=0.2$ tiene mejor promedio ($1.739899$ contra $1.740815$), menor desviación ($1.28\times10^{-2}$ frente a $1.60\times10^{-2}$) y 30 de 30 factibles al final ($p=0.81$). En síntesis, a $\Pf=0.45$ le fue ligeramente mejor en el mejor caso y en la mediana en ambos problemas, a $\Pf=0.2$ en estabilidad, y la diferencia entre ambos no es estadísticamente apreciable; $\Pf=0.8$ es claramente inferior ($p<10^{-4}$ frente a cada uno, aun calculada solo sobre las corridas factibles, que son las menos malas).
+\emph{Resorte:} $\Pf=0.45$ obtuvo el mejor valor, la mejor mediana y el mejor promedio ($0.012679$; $0.012879$; $0.013490$ frente a $0.012690$; $0.013208$; $0.013607$ de $\Pf=0.2$). Una prueba de permutación sobre las medias ($20\,000$ permutaciones) arroja $p=0.73$ entre $0.2$ y $0.45$, por lo que la diferencia no es significativa. $\Pf=0.2$ es más estable (desviación $1.03\times10^{-3}$ frente a $1.47\times10^{-3}$) y termina con 30 de 30 individuos factibles. \emph{Viga:} $\Pf=0.45$ logra el mejor valor ($1.726696$ frente a $1.727614$) y la mejor mediana ($1.734246$ frente a $1.735996$), mientras que $\Pf=0.2$ tiene mejor promedio ($1.739899$ contra $1.740815$), menor desviación ($1.28\times10^{-2}$ frente a $1.60\times10^{-2}$) y 30 de 30 factibles al final ($p=0.81$). En síntesis, a $\Pf=0.45$ le fue ligeramente mejor en el mejor caso y en la mediana en ambos problemas, a $\Pf=0.2$ en estabilidad, y la diferencia entre ambos no es estadísticamente apreciable; $\Pf=0.8$ es claramente inferior ($p<10^{-4}$ frente a cada uno, aun calculada solo sobre las corridas factibles, que son las menos malas).
 
-\subsection{Porcentaje de individuos factibles e infactibles y estructura del espacio}
-La tabla~\ref{tab:prop} y las figuras~\ref{fig:prop_resorte}--\ref{fig:comp_viga} muestran tres regímenes. Con $\Pf=0.2$, la población se vuelve 100\pc{} factible en cuanto la región es alcanzada (generación 5 en el resorte, 10 en la viga) y permanece así. Con $\Pf=0.45$ el cruce es más gradual (36.7\pc{} en la generación 10 del resorte) y la población conserva entre 3\pc{} y 7\pc{} de individuos infactibles de forma intermitente (una ballena de 30 en muchas generaciones). Con $\Pf=0.8$, la factibilidad desaparece desde la generación 5 y no se recupera.
+\subsection{Porcentaje de individuos factibles e infactibles y estructura del espacio}\label{sec:estructura}
+La Tabla~\ref{tab:prop} y las Figuras~\ref{fig:panel}--\ref{fig:comp_viga} muestran tres regímenes. Con $\Pf=0.2$, la población se vuelve 100\pc{} factible en cuanto la región es alcanzada (generación 5 en el resorte, 10 en la viga) y permanece así. Con $\Pf=0.45$ el cruce es más gradual ($36.7$\pc{} en la generación 10 del resorte) y, una vez alcanzada la región, la población conserva de forma intermitente entre 0\pc{} y $13.3$\pc{} de individuos infactibles (de 0 a 4 ballenas de 30; en promedio cerca de 2\pc{}). Con $\Pf=0.8$, la factibilidad desaparece desde la generación 5 y no se recupera.
 
-Estos datos permiten caracterizar el espacio. La región factible es pequeña respecto a la caja de búsqueda: apenas el 1\pc{} (resorte) y el 2\pc{} (viga) de la población inicial uniforme es factible. El óptimo de ambos problemas se halla en la frontera de restricciones activas (en el resorte, $g_1\approx g_2\approx0$; en la viga, $g_3=x_1-x_4=0$ con $g_1,g_2,g_7$ cercanas a cero). Por eso un pequeño remanente de infactibles cercanos a la frontera, como el que sostiene $\Pf=0.45$, es útil, ya que mantiene la búsqueda pegada a la frontera sin abandonarla. Y la región infactible incluye zonas con objetivo mucho menor que el óptimo (hasta $0.0025$ en el resorte y $0.0079$ en la viga), las cuales atraen a la población cuando la comparación por $f$ domina ($\Pf=0.8$).
+Estos datos permiten caracterizar el espacio de soluciones. La región factible es pequeña respecto a la caja de búsqueda: un muestreo uniforme independiente de $200\,000$ puntos da una fracción factible de $0.76$\pc{} en el resorte y $2.70$\pc{} en la viga, en concordancia con el 1\pc{} y el 2\pc{} de factibles de la población inicial. El óptimo de ambos problemas se halla en la frontera de restricciones activas (en el resorte, $g_1\approx g_2\approx0$; en la viga, $g_3=x_1-x_4=0$ con $g_1$, $g_2$, $g_7$ muy cercanas a cero en términos relativos). Por eso un pequeño remanente de infactibles cercanos a la frontera, como el que sostiene $\Pf=0.45$, es útil: mantiene la búsqueda pegada a la frontera sin abandonarla. Por otra parte, la región infactible incluye zonas con objetivo mucho menor que el óptimo: el menor $f$ infactible muestreado es $0.0029$ en el resorte y $0.044$ en la viga, y el de las poblaciones de $\Pf=0.8$ llega a $0.0025$ y $0.0079$. Estas zonas atraen a la población cuando la comparación por $f$ domina ($\Pf=0.8$).
 
 \subsection{Comparación entre problemas}
-La brecha del promedio respecto a $f^*$ es mayor en el resorte ($7.4$\pc{} con $\Pf=0.2$ y $6.5$\pc{} con $0.45$) que en la viga ($0.9$\pc{} en ambos casos). Sin embargo, la curva de la viga sigue descendiendo hasta el final, mientras que la del resorte se detiene pronto, por lo que el presupuesto de generaciones limita más a la viga. La dispersión relativa (desviación sobre promedio) es de $7.6$\pc{} a $10.9$\pc{} en el resorte y de $0.7$\pc{} a $0.9$\pc{} en la viga, así que el resorte es más difícil de resolver de forma consistente. Una explicación plausible, coherente con que $g_1$ y $g_2$ estén casi activas en el mejor resultado, es que el óptimo se halla en una franja factible muy estrecha determinada por dos restricciones, y que la factibilidad estricta penaliza a quienes se acercan por el lado infactible. El efecto de $\Pf$ es cualitativamente el mismo en ambos problemas: no hay un deterioro gradual, sino una transición abrupta entre $\Pf=0.45$ (casi total factibilidad) y $\Pf=0.8$ (ninguna). Esto sugiere que existe un valor crítico de $\Pf$ entre ambos, cuyo estudio, por ejemplo con $\Pf\in\{0.5,0.6,0.7\}$, no se realizó y queda como trabajo a futuro.
+La brecha del promedio respecto a $f^*$ es mayor en el resorte ($7.4$\pc{} con $\Pf=0.2$ y $6.5$\pc{} con $0.45$) que en la viga ($0.9$\pc{} en ambos casos). Sin embargo, la curva de la viga sigue descendiendo hasta el final, mientras que la del resorte se detiene pronto, por lo que el presupuesto de generaciones limita más a la viga. La dispersión relativa (desviación sobre promedio) es de $7.6$\pc{} a $10.9$\pc{} en el resorte y de $0.7$\pc{} a $0.9$\pc{} en la viga, así que el resorte es más difícil de resolver de forma consistente. Una explicación plausible, coherente con que $g_1$ y $g_2$ estén casi activas, es que el óptimo se halla en una franja factible muy estrecha determinada por dos restricciones y que la factibilidad estricta penaliza a quienes se acercan por el lado infactible. El efecto de $\Pf$ es cualitativamente el mismo en ambos problemas: no hay un deterioro gradual, sino una transición abrupta entre $\Pf=0.45$ (casi total factibilidad) y $\Pf=0.8$ (ninguna). Esto sugiere un valor crítico de $\Pf$ entre ambos, cuyo estudio no se realizó.
 
 \subsection{Advertencias y limitaciones}
-\textbf{Factibilidad estricta.} Se exige $g_i\le0$ sin tolerancia. Evaluado con el propio código, el óptimo publicado del resorte $(0.05169,\,0.35675,\,11.287126)$ da $f=0.0126651$ pero $g_1=-3.6\times10^{-5}$ y $g_2=+2.2\times10^{-5}$, es decir, $\phi=4.8\times10^{-10}>0$: queda marginalmente infactible. Con el vector de seis cifras de la literatura ($0.051689$, $0.356717$, $11.288965$) se obtiene $g_1=g_2=+1.6\times10^{-6}$. Por ello, el mejor factible ($0.012679$) está a $0.11$\pc{} de $f^*$ y la brecha sería menor con una tolerancia pequeña (por ejemplo, $10^{-5}$), que cambiaría también la clasificación de la referencia. En la viga la referencia es factible (el valor obtenido al evaluarla, $1.7248557$, difiere en $4\times10^{-6}$ de $1.724852$).
+\emph{Factibilidad estricta.} Evaluado con el propio código, el óptimo publicado del resorte $(0.05169,\,0.35675,\,11.287126)$ da $f=0.0126651$ pero $g_1=-3.6\times10^{-5}$ y $g_2=+2.2\times10^{-5}$, es decir, $\phi=4.8\times10^{-10}>0$: queda marginalmente infactible. Con el vector de seis cifras de la literatura ($0.051689$, $0.356717$, $11.288965$) se obtiene $g_1=g_2=+1.6\times10^{-6}$. Por ello, el mejor factible ($0.012679$) está a $0.11$\pc{} de $f^*$ y la brecha sería menor con una tolerancia pequeña (por ejemplo $10^{-5}$), que cambiaría también la clasificación de la referencia. En la viga la referencia es factible (su evaluación da $1.7248557$).
 
-\textbf{Estadísticas condicionadas.} El promedio y la desviación para $\Pf=0.8$ se calculan sobre 17 (resorte) y 22 (viga) corridas, no sobre 30. Como las infactibles no entran, esas medias subestiman el deterioro real, y por ello el número de factibles figura siempre en la tabla.
+\emph{Estadísticas condicionadas.} El promedio y la desviación para $\Pf=0.8$ se calculan sobre 17 (resorte) y 22 (viga) corridas, no sobre 30; esas medias subestiman el deterioro real, y por ello el número de factibles figura siempre en la tabla. El mejor individuo reportado de esas corridas procede de las primeras generaciones (en la mediana del resorte, de la población inicial; en la de la viga, de un hijo temprano que no sobrevivió), no de la búsqueda posterior: refleja el muestreo inicial más que el desempeño del algoritmo. La causa es que, con $\Pf=0.8$, la mayor parte de las comparaciones se resuelve por $f$ y los infactibles de $f$ bajo desplazan a los factibles en la selección $\mu+\lambda$.
 
-\textbf{$\Pf=0.8$ y última generación.} En todas las corridas la población final de $\Pf=0.8$ no contiene ninguna ballena factible (0.00 en promedio). El mejor individuo reportado de las corridas ``factibles'' procede de la generación inicial o de las primeras (en la corrida mediana, de la 0 o 1), no de la búsqueda posterior; así, esos valores reflejan el muestreo inicial más que el desempeño del algoritmo. La causa es que, con $\Pf=0.8$, la mayor parte de las comparaciones se resuelve por $f$ y los infactibles de $f$ bajo desplazan a los factibles en la selección $\mu+\lambda$.
+\emph{Criterio de mediana.} La corrida mediana es la posición 16 de la ordenación (no factible, $\phi$, $f$), no la media de las posiciones 15 y 16. Para $\Pf=0.8$ esa corrida ($f=0.166127$ en el resorte; $6.566089$ en la viga) queda muy por encima de la mediana de las factibles ($0.049494$ y $5.321693$), de modo que las curvas de $\Pf=0.8$ no son representativas del caso típico factible.
 
-\textbf{Criterio de mediana.} La corrida mediana es la posición 16 de la ordenación (no factible, $\phi$, $f$), no la media de las posiciones 15 y 16. Para $\Pf=0.8$ esa corrida ($f=0.166127$ en el resorte; $6.566089$ en la viga) queda muy por encima de la mediana de las factibles ($0.049494$ y $5.321693$) y es de las peores factibles, de modo que las curvas de $\Pf=0.8$ de las figuras no son representativas del caso típico factible.
-
-\textbf{Tiempos.} El tiempo medio por corrida fue de 2.9--3.4 s para el resorte y 3.9--4.7 s para la viga (máquina no documentada), de modo que los valores son solo indicativos.
-
-\textbf{Interpretación.} Los resultados concuerdan con la recomendación de Runarsson y Yao de usar $\Pf<0.5$~\cite{runarsson2000sr}. El WOA, cuyos movimientos arrastran a toda la población hacia el líder, es especialmente sensible a la factibilidad del líder. Cuando el líder se elige por SR con $\Pf=0.8$, un individuo infactible con $f$ muy bajo es líder con frecuencia, y las ballenas convergen hacia él.
+\emph{Interpretación.} Los resultados concuerdan con la recomendación de Runarsson y Yao de usar $\Pf<0.5$~\cite{runarsson2000sr}. El WOA, cuyos movimientos arrastran a toda la población hacia el líder, es especialmente sensible a la factibilidad del líder: cuando se elige por SR con $\Pf=0.8$, un individuo infactible con $f$ muy bajo es líder con frecuencia y las ballenas convergen hacia él.
 
 %==============================================================
 \section{Conclusiones}\label{sec:conc}
-Se implementó y evaluó un WOA con manejo de restricciones por Jerarquías Estocásticas, con selección de supervivientes $\mu+\lambda$ y elección del líder por ordenamiento estocástico, y se probó en el resorte de compresión y en la viga soldada con 30 corridas independientes por caso. Con $\Pf=0.2$ y $\Pf=0.45$ el algoritmo encuentra soluciones factibles en el 100\pc{} de las corridas, con costos promedio de $0.0135$--$0.0136$ (resorte) y $1.7399$--$1.7408$ (viga), y mejores valores de $0.012679$ y $1.726696$, a $0.11$\pc{} de los óptimos de referencia. Con $\Pf=0.8$ el algoritmo falla: la población pierde todos sus individuos factibles y el mejor resultado factible procede de la inicialización. Los valores $0.2$ y $0.45$ son estadísticamente equivalentes en media; el primero es más estable y el segundo mejora ligeramente el mejor caso y la mediana. La proporción de factibles por generación es un diagnóstico útil, pues anticipa el fracaso del $\Pf$ alto desde las primeras generaciones. Además, el resultado resalta la importancia de reportar el número de factibles junto con promedios, y de declarar el criterio de factibilidad, ya que la clasificación de la solución de referencia del resorte depende de la tolerancia.
+Se implementó y evaluó un WOA con manejo de restricciones por Jerarquías Estocásticas, con selección de supervivientes $\mu+\lambda$ y elección del líder por ordenamiento estocástico, y se probó en el resorte de compresión y en la viga soldada con 30 corridas independientes por caso. Con $\Pf=0.2$ y $\Pf=0.45$ el algoritmo encuentra soluciones factibles en el 100\pc{} de las corridas, con costos promedio de $0.0135$--$0.0136$ (resorte) y $1.7399$--$1.7408$ (viga), y mejores valores de $0.012679$ y $1.726696$, a $0.11$\pc{} de los óptimos de referencia. Con $\Pf=0.8$ el algoritmo falla: la población pierde todos sus individuos factibles y el mejor resultado factible procede de las primeras generaciones. Los valores $0.2$ y $0.45$ son estadísticamente equivalentes en media; el primero es más estable y el segundo mejora ligeramente el mejor caso y la mediana. La proporción de factibles por generación es un diagnóstico útil, pues anticipa el fracaso del $\Pf$ alto desde las primeras generaciones. El resultado resalta además la importancia de reportar el número de factibles junto con los promedios y de declarar el criterio de factibilidad, ya que la clasificación de la solución de referencia del resorte depende de la tolerancia. Como aspectos a mejorar en el diseño algorítmico, la sensibilidad del líder a la factibilidad sugiere protegerlo con elitismo o con un $\Pf$ decreciente.
 
 %==============================================================
 \section{Trabajo a futuro}\label{sec:fut}
 \begin{itemize}
-\item \textbf{Tolerancia de factibilidad.} Usar $g_i\le\varepsilon$ (por ejemplo, $10^{-5}$) o una tolerancia decreciente, y repetir el análisis.
-\item \textbf{Variantes de selección.} Comparar la selección $\mu+\lambda$ con una $(\mu,\lambda)$ y con SR dinámico ($\Pf$ decreciente durante la búsqueda), que podría conservar la exploración inicial de $\Pf$ alto sin perder factibilidad al final. Explorar también $\Pf\in\{0.5,0.6,0.7\}$ para ubicar el valor crítico.
-\item \textbf{Líder y mejor histórico.} Evaluar el uso del mejor histórico (con reglas de Deb) como líder, y un mecanismo de elitismo que garantice que al menos un individuo factible sobreviva.
+\item \textbf{Tolerancia de factibilidad.} Usar $g_i\le\varepsilon$ (por ejemplo $10^{-5}$) o una tolerancia decreciente y repetir el análisis.
+\item \textbf{Variantes de selección.} Comparar $\mu+\lambda$ con $(\mu,\lambda)$ y con SR dinámico ($\Pf$ decreciente durante la búsqueda), que podría conservar la exploración inicial de un $\Pf$ alto sin perder factibilidad al final. Explorar $\Pf\in\{0.5,0.6,0.7\}$ para ubicar el valor crítico.
+\item \textbf{Líder y mejor histórico.} Evaluar el mejor histórico (reglas de Deb) como líder y un elitismo que garantice que al menos un individuo factible sobreviva.
 \item \textbf{Reparación de infactibles.} Proyectar las ballenas infactibles hacia la región factible, por ejemplo con búsqueda local sobre $\phi$.
 \item \textbf{Calibración de $b$, $l$ y $T$.} Estudiar la sensibilidad a $b$, al rango de $l$ y a un presupuesto mayor de generaciones, dado que la viga seguía mejorando al final.
 \item \textbf{Escalabilidad y estadística.} Aplicar la propuesta a más problemas (con restricciones de igualdad), usar pruebas no paramétricas con corrección múltiple y comparar con otros manejadores (penalización adaptativa, reglas de Deb).
-\item \textbf{Elección de la corrida representativa.} Sustituir el criterio de mediana por la corrida más cercana a la mediana de las factibles.
+\item \textbf{Corrida representativa.} Sustituir el criterio de mediana por la corrida más cercana a la mediana de las factibles.
 \end{itemize}
 
-\addcontentsline{toc}{section}{Referencias}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
