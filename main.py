@@ -1,11 +1,4 @@
-"""
-main.py
-=======
-Punto de entrada: ejecuta los experimentos, genera tablas y gráficas.
-
-Uso:  python main.py --corridas 30 --ballenas 30 --iteraciones 500
-En Colab:  from main import ejecutar_programa; ejecutar_programa(["--procesos", "2"])
-"""
+"""Archivo principal: corre los experimentos y genera tablas y gráficas."""
 
 import argparse
 import os
@@ -15,7 +8,7 @@ import numpy as np
 
 
 def leer_argumentos(lista_argumentos=None):
-    """Lee los argumentos de línea de comandos (ignora los desconocidos de Jupyter)."""
+    """Lee las opciones de la terminal (--corridas, --iteraciones, etc.)."""
     analizador = argparse.ArgumentParser(
         description="Reto 2: WOA con Jerarquías Estocásticas (resorte y viga soldada)"
     )
@@ -35,7 +28,7 @@ def leer_argumentos(lista_argumentos=None):
 
 
 def imprimir_mejores_soluciones(resultados, problemas):
-    """Imprime la mejor solución de cada problema frente al óptimo de referencia."""
+    """Imprime la mejor solución de cada problema y la compara con el óptimo conocido."""
     print("\n=== Mejores soluciones encontradas ===")
     for nombre, por_pf in resultados.items():
         problema = problemas[nombre]
@@ -63,7 +56,7 @@ def imprimir_mejores_soluciones(resultados, problemas):
 
 
 def ejecutar_programa(lista_argumentos=None):
-    """Flujo completo del programa. Devuelve el diccionario de resultados."""
+    """Corre todo el programa."""
     argumentos = leer_argumentos(lista_argumentos)
     from problemas import PROBLEMAS
     from experimentos import (ejecutar_todos_los_experimentos, guardar_resultados_pickle,
@@ -88,7 +81,7 @@ def ejecutar_programa(lista_argumentos=None):
 
     problemas = {nombre: PROBLEMAS[nombre] for nombre in resultados}
 
-    # Importación perezosa: el cálculo funciona aunque falte matplotlib
+    # importamos aqui para que funcione aunque no este matplotlib
     from tablas import imprimir_tabla_consola, generar_tabla_latex, guardar_resultados_csv
     imprimir_tabla_consola(resultados, problemas)
     print("Tabla LaTeX:", generar_tabla_latex(resultados, problemas,
@@ -97,7 +90,7 @@ def ejecutar_programa(lista_argumentos=None):
 
     if not argumentos.sin_graficas:
         import matplotlib
-        # Sin pantalla (Linux de consola) se usa Agg; en Colab/Windows se deja el backend por defecto
+        # si no hay pantalla (linux sin interfaz) guardamos las graficas sin mostrarlas
         if (sys.platform.startswith("linux") and not os.environ.get("DISPLAY")
                 and "google.colab" not in sys.modules):
             matplotlib.use("Agg")

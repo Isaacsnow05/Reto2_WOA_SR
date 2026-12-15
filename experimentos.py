@@ -1,14 +1,4 @@
-"""
-experimentos.py
-===============
-Ejecución de las 30 corridas independientes por (problema, Pf) y resumen
-estadístico.
-
-Semillas: la corrida k (k = 0..29) usa semilla = SEMILLA_BASE + k. Las MISMAS 30
-semillas se usan para cada Pf (números aleatorios comunes), lo que permite una
-comparación pareada entre valores de Pf; dentro de cada configuración las
-corridas son independientes entre sí (semillas distintas).
-"""
+"""Corre las 30 corridas de cada problema y Pf y saca las estadísticas."""
 
 import pickle
 import time
@@ -27,13 +17,7 @@ SEMILLA_BASE = 2024
 
 
 def resumir_corridas(corridas: List[ResultadoCorrida]) -> ResumenExperimento:
-    """Calcula las estadísticas de un conjunto de corridas.
-
-    Promedio, desviación estándar muestral (ddof=1), mejor, peor y mediana se
-    calculan solo sobre las corridas factibles. La ejecución mediana se obtiene
-    ordenando todas las corridas por (no factible, violación, f) y tomando la
-    posición n//2.
-    """
+    """Calcula las estadísticas de un conjunto de corridas."""
     resumen = ResumenExperimento(
         nombre_problema=corridas[0].nombre_problema,
         probabilidad_pf=corridas[0].probabilidad_pf,
@@ -62,7 +46,7 @@ def resumir_corridas(corridas: List[ResultadoCorrida]) -> ResumenExperimento:
 
 
 def _ejecutar_una_corrida(argumentos):
-    """Función de nivel de módulo (pickleable) para multiprocessing."""
+    """Corre una sola corrida (la usamos para correr varias en paralelo)."""
     nombre_corto, probabilidad_pf, semilla, numero_ballenas, numero_iteraciones = argumentos
     return ejecutar_woa_jerarquias(
         PROBLEMAS[nombre_corto], probabilidad_pf, semilla, numero_ballenas, numero_iteraciones
@@ -78,7 +62,7 @@ def ejecutar_experimento(
     numero_procesos: int = 1,
     semilla_base: int = SEMILLA_BASE,
 ) -> ResumenExperimento:
-    """Ejecuta `numero_corridas` corridas de un problema con un Pf dado."""
+    """Corre todas las corridas de un problema con un Pf."""
     tareas = [
         (problema.nombre_corto, probabilidad_pf, semilla_base + k, numero_ballenas,
          numero_iteraciones)
@@ -101,7 +85,7 @@ def ejecutar_todos_los_experimentos(
     numero_procesos: int = 1,
     semilla_base: int = SEMILLA_BASE,
 ) -> Dict[str, Dict[float, ResumenExperimento]]:
-    """Ejecuta todos los experimentos; devuelve resultados[nombre_corto][pf]."""
+    """Corre todos los experimentos (los dos problemas y los tres Pf)."""
     if nombres_problemas is None:
         nombres_problemas = list(PROBLEMAS.keys())
     resultados = {}
@@ -126,10 +110,7 @@ def ejecutar_todos_los_experimentos(
 
 def ejecutar_una_corrida(nombre_problema: str, probabilidad_pf: float, semilla: int,
                          numero_ballenas: int = 30, numero_iteraciones: int = 500) -> dict:
-    """API cómoda para una GUI: lanza UNA ejecución y devuelve un diccionario con
-    claves: resultado (ResultadoCorrida), historial_mejor (f del mejor por generación),
-    historial_mejor_es_factible, porcentaje_factibles (0-100 por generación),
-    mejor_x, mejor_f, mejor_g (vector g_i(x)), es_factible."""
+    """Corre una sola corrida (la usa la interfaz)."""
     problema = PROBLEMAS[nombre_problema]
     r = ejecutar_woa_jerarquias(problema, probabilidad_pf, semilla, numero_ballenas,
                                 numero_iteraciones)

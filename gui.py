@@ -1,15 +1,4 @@
-"""
-gui.py
-======
-Interfaz gráfica (tkinter + matplotlib) para el WOA con Jerarquías Estocásticas.
-
-Uso:  python gui.py
-
-Permite configurar el problema (resorte / viga soldada), Pf, población,
-iteraciones, parámetro b de la espiral y semilla; ejecutar una corrida o
-comparar los tres Pf, y ver convergencia, proporción de factibles y el detalle
-de la mejor solución. Incluye una pestaña para consultar resultados/resultados.csv.
-"""
+"""Interfaz gráfica para probar el WOA con Jerarquías Estocásticas."""
 
 import csv
 import os
@@ -34,7 +23,7 @@ VALORES_PF = [0.2, 0.45, 0.8]
 COLORES_PF = {0.2: "tab:blue", 0.45: "tab:green", 0.8: "tab:orange"}
 NOMBRES_PROBLEMAS = {"Resorte de compresión": "resorte", "Viga soldada (WBD)": "viga"}
 
-# Valores por defecto del proyecto
+# valores que salen al abrir la ventana
 DEFECTO_PF = 0.45
 DEFECTO_BALLENAS = 30
 DEFECTO_ITERACIONES = 500
@@ -42,13 +31,9 @@ DEFECTO_B = 1.0
 DEFECTO_SEMILLA = 2024
 
 
-# ---------------------------------------------------------------------------
-# Lógica de cálculo (independiente de la ventana)
-# ---------------------------------------------------------------------------
-
 def ejecutar_una_corrida(clave_problema: str, pf: float, semilla: int,
                          ballenas: int, iteraciones: int, constante_b: float = DEFECTO_B):
-    """Ejecuta UNA corrida del WOA y devuelve un ResultadoCorrida."""
+    """Corre una vez el WOA con los parámetros de la ventana."""
     problema = PROBLEMAS[clave_problema]
     return ejecutar_woa_jerarquias(problema, pf, semilla, numero_ballenas=ballenas,
                                    numero_iteraciones=iteraciones,
@@ -56,11 +41,7 @@ def ejecutar_una_corrida(clave_problema: str, pf: float, semilla: int,
 
 
 def detalle_solucion(clave_problema: str, resultado):
-    """Calcula g_i(x), cumplimiento por restricción y phi(x) de la mejor solución.
-
-    Devuelve un diccionario con 'variables' (nombre, valor), 'f', 'g' (lista de
-    (indice, valor, cumple)), 'phi' y 'factible'.
-    """
+    """Calcula cada g_i(x) de la mejor solución y si cumple o no."""
     problema = PROBLEMAS[clave_problema]
     x = np.asarray(resultado.mejor_solucion, dtype=float)
     g = np.asarray(problema.funcion_restricciones(x), dtype=float)
@@ -74,7 +55,7 @@ def detalle_solucion(clave_problema: str, resultado):
 
 
 def leer_csv_resultados(ruta: str):
-    """Lee un CSV y devuelve (encabezados, filas). Lanza OSError si no se puede abrir."""
+    """Lee el CSV de resultados."""
     with open(ruta, newline="", encoding="utf-8") as archivo:
         lector = csv.reader(archivo)
         encabezados = next(lector, [])
@@ -82,15 +63,11 @@ def leer_csv_resultados(ruta: str):
     return encabezados, filas
 
 
-# ---------------------------------------------------------------------------
-# Interfaz
-# ---------------------------------------------------------------------------
-
 class PanelGrafica(ttk.Frame):
-    """Marco con una figura de matplotlib, su lienzo y su barra de herramientas."""
+    """Panel donde se dibuja una gráfica."""
 
     def __init__(self, padre):
-        """Crea la figura y la incrusta en el marco."""
+        """Crea la figura dentro del panel."""
         super().__init__(padre)
         self.figura = Figure(figsize=(7, 4.5), dpi=100)
         self.lienzo = FigureCanvasTkAgg(self.figura, master=self)
@@ -100,16 +77,16 @@ class PanelGrafica(ttk.Frame):
         self.lienzo.get_tk_widget().pack(side="top", fill="both", expand=True)
 
     def redibujar(self):
-        """Refresca el lienzo tras modificar la figura."""
+        """Vuelve a dibujar la gráfica."""
         self.figura.tight_layout()
         self.lienzo.draw_idle()
 
 
 class AplicacionWOA(ttk.Frame):
-    """Ventana principal: configuración, ejecución en hilo y pestañas de resultados."""
+    """Ventana principal del programa."""
 
     def __init__(self, raiz):
-        """Construye todos los widgets de la aplicación."""
+        """Arma la ventana."""
         super().__init__(raiz, padding=6)
         self.raiz = raiz
         self.pack(fill="both", expand=True)
@@ -121,9 +98,8 @@ class AplicacionWOA(ttk.Frame):
         self.estado = tk.StringVar(value="Listo.")
         ttk.Label(self, textvariable=self.estado, relief="sunken", anchor="w").pack(fill="x", pady=(4, 0))
 
-    # ----- construcción -----
     def _construir_configuracion(self):
-        """Crea el panel de configuración, botones y barra de progreso."""
+        """Parte de arriba: campos de configuración y botones."""
         marco = ttk.LabelFrame(self, text="Configuración", padding=6)
         marco.pack(fill="x")
         self.var_problema = tk.StringVar(value="Resorte de compresión")
@@ -158,7 +134,7 @@ class AplicacionWOA(ttk.Frame):
         self.progreso.grid(row=1, column=len(campos) + 3, padx=8)
 
     def _construir_pestanas(self):
-        """Crea el Notebook con las cuatro pestañas."""
+        """Crea las cuatro pestañas."""
         self.cuaderno = ttk.Notebook(self)
         self.cuaderno.pack(fill="both", expand=True, pady=(6, 0))
         self.panel_conv = PanelGrafica(self.cuaderno)
@@ -195,9 +171,8 @@ class AplicacionWOA(ttk.Frame):
         if os.path.exists(os.path.join(CARPETA_RESULTADOS, "resultados.csv")):
             self.cargar_csv(silencioso=True)
 
-    # ----- ejecución -----
     def _leer_parametros(self):
-        """Lee y valida los campos. Devuelve un dict o lanza ValueError con mensaje claro."""
+        """Lee los valores que escribió el usuario y revisa que sean válidos."""
         try:
             pf = float(self.var_pf.get().replace(",", "."))
             ballenas = int(self.var_ballenas.get())
@@ -217,7 +192,7 @@ class AplicacionWOA(ttk.Frame):
                     iteraciones=iteraciones, b=constante_b, semilla=semilla)
 
     def _fijar_ocupado(self, ocupado: bool):
-        """Habilita o deshabilita los controles y la barra de progreso."""
+        """Bloquea los botones mientras corre el algoritmo."""
         self.ocupado = ocupado
         estado = "disabled" if ocupado else "normal"
         self.btn_ejecutar.configure(state=estado)
@@ -230,15 +205,15 @@ class AplicacionWOA(ttk.Frame):
             self.progreso.stop()
 
     def ejecutar(self):
-        """Lanza una única corrida en un hilo."""
+        """Botón Ejecutar: una sola corrida."""
         self._lanzar([None])
 
     def comparar(self):
-        """Lanza tres corridas (Pf = 0.2, 0.45, 0.8) con la misma semilla."""
+        """Botón Comparar Pf: corre 0.2, 0.45 y 0.8 con la misma semilla."""
         self._lanzar(VALORES_PF)
 
     def _lanzar(self, lista_pf):
-        """Valida parámetros y arranca el hilo de cálculo."""
+        """Corre el algoritmo en otro hilo para que no se congele la ventana."""
         if self.ocupado:
             return
         try:
@@ -252,7 +227,7 @@ class AplicacionWOA(ttk.Frame):
         threading.Thread(target=self._trabajo, args=(p, lista), daemon=True).start()
 
     def _trabajo(self, p, lista_pf):
-        """Cuerpo del hilo: ejecuta las corridas y avisa al hilo principal."""
+        """Lo que hace el hilo: correr el WOA."""
         try:
             salida = []
             for k, pf in enumerate(lista_pf, 1):
@@ -264,7 +239,7 @@ class AplicacionWOA(ttk.Frame):
             self.raiz.after(0, self._terminar, p, [], e)
 
     def _terminar(self, p, resultados, error):
-        """Hilo principal: restaura controles y muestra resultados o el error."""
+        """Cuando termina el hilo, muestra los resultados o el error."""
         self._fijar_ocupado(False)
         if error is not None:
             self.estado.set("Error en la ejecución.")
@@ -277,9 +252,8 @@ class AplicacionWOA(ttk.Frame):
         self._redibujar()
         self._mostrar_resultados()
 
-    # ----- gráficas y texto -----
     def _redibujar(self):
-        """Dibuja convergencia y proporción de factibles con los resultados actuales."""
+        """Dibuja las gráficas de convergencia y de factibles."""
         if not self.resultados:
             return
         problema = PROBLEMAS[self.clave_problema]
@@ -329,11 +303,11 @@ class AplicacionWOA(ttk.Frame):
         self.panel_prop.redibujar()
 
     def _escribir(self, texto, etiqueta=None):
-        """Añade texto al cuadro de resultados."""
+        """Escribe texto en la pestaña Resultados."""
         self.texto.insert("end", texto, etiqueta)
 
     def _mostrar_resultados(self):
-        """Rellena la pestaña Resultados con el detalle de cada corrida."""
+        """Muestra la solución, cada restricción y si cumple."""
         problema = PROBLEMAS[self.clave_problema]
         self.texto.configure(state="normal")
         self.texto.delete("1.0", "end")
@@ -356,9 +330,9 @@ class AplicacionWOA(ttk.Frame):
                            f"{r.tamano_poblacion}\n\n")
         self.texto.configure(state="disabled")
 
-    # ----- experimento completo -----
+    # pestaña Experimento completo
     def cargar_csv(self, silencioso=False):
-        """Carga resultados/resultados.csv en el Treeview."""
+        """Carga resultados/resultados.csv en la tabla."""
         ruta = os.path.join(CARPETA_RESULTADOS, "resultados.csv")
         if not os.path.exists(ruta):
             if not silencioso:
@@ -379,7 +353,7 @@ class AplicacionWOA(ttk.Frame):
         self.etq_csv.configure(text=f"{len(filas)} filas de {ruta}")
 
     def abrir_graficas(self):
-        """Abre los PNG de resultados/ en el visor del sistema (uno por uno)."""
+        """Abre las imágenes de la carpeta resultados/."""
         if not os.path.isdir(CARPETA_RESULTADOS):
             messagebox.showwarning("Sin resultados", "No existe la carpeta resultados/.")
             return
@@ -400,7 +374,7 @@ class AplicacionWOA(ttk.Frame):
 
 
 def principal():
-    """Crea la ventana principal y arranca el bucle de eventos."""
+    """Abre la ventana."""
     raiz = tk.Tk()
     raiz.title("WOA con Jerarquías Estocásticas - Reto 2")
     raiz.geometry("1100x720")
@@ -408,7 +382,7 @@ def principal():
     AplicacionWOA(raiz)
 
     def cerrar():
-        """Cierra la ventana liberando matplotlib."""
+        """Cierra la ventana."""
         raiz.quit()
         raiz.destroy()
     raiz.protocol("WM_DELETE_WINDOW", cerrar)

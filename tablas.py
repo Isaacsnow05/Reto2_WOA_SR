@@ -1,13 +1,4 @@
-"""
-tablas.py
-=========
-Tablas de resultados del Reto 2 (WOA + Jerarquías Estocásticas):
-    imprimir_tabla_consola  -> tabla alineada en consola, una por problema
-    generar_tabla_latex     -> tabla LaTeX (booktabs) guardada en un .tex
-    guardar_resultados_csv  -> una fila por corrida, con la mejor solución
-
-Solo usa la librería estándar y las estructuras de estructuras.py.
-"""
+"""Tablas de resultados: en consola, en LaTeX y en CSV."""
 
 import csv
 import math
@@ -22,7 +13,7 @@ ENCABEZADOS_CONSOLA = [
 
 
 def _es_finito(valor) -> bool:
-    """Indica si el valor numérico es finito (no NaN ni infinito)."""
+    """Revisa que el número no sea NaN ni infinito."""
     try:
         return math.isfinite(float(valor))
     except (TypeError, ValueError):
@@ -30,28 +21,28 @@ def _es_finito(valor) -> bool:
 
 
 def _formato_decimal(valor, decimales: int = 6) -> str:
-    """Formatea un número con una cantidad fija de decimales; 'N/D' si no es finito."""
+    """Escribe un número con 6 decimales."""
     if not _es_finito(valor):
         return "N/D"
     return f"{float(valor):.{decimales}f}"
 
 
 def _formato_cientifico(valor) -> str:
-    """Formatea un número en notación científica con 3 decimales en la mantisa."""
+    """Escribe un número en notación científica."""
     if not _es_finito(valor):
         return "N/D"
     return f"{float(valor):.3e}"
 
 
 def _claves_ordenadas(resultados: dict, problemas: dict) -> list:
-    """Devuelve las claves de problema en el orden de `problemas`, seguidas de las restantes."""
+    """Orden en que salen los problemas en la tabla."""
     claves = [clave for clave in problemas if clave in resultados]
     claves += [clave for clave in resultados if clave not in claves]
     return claves
 
 
 def _nombre_y_optimo(clave: str, problemas: dict):
-    """Devuelve el nombre legible del problema y su óptimo de referencia (NaN si no existe)."""
+    """Nombre del problema y su óptimo conocido."""
     problema = problemas.get(clave)
     if problema is None:
         return clave, float("nan")
@@ -59,15 +50,14 @@ def _nombre_y_optimo(clave: str, problemas: dict):
 
 
 def _imprimir_tabla_alineada(encabezados: list, filas: list) -> None:
-    """Imprime una tabla de texto con columnas alineadas al ancho máximo de cada una."""
+    """Imprime una tabla con las columnas alineadas."""
     anchos = [len(encabezado) for encabezado in encabezados]
     for fila in filas:
         for indice, celda in enumerate(fila):
             anchos[indice] = max(anchos[indice], len(celda))
 
     def formatear_fila(celdas):
-        """Une las celdas de una fila en una cadena alineada según `anchos`; regresa str."""
-        # La primera columna se alinea a la izquierda; las demás a la derecha
+        """Arma una fila de la tabla."""
         partes = [celdas[0].ljust(anchos[0])]
         partes += [celda.rjust(ancho) for celda, ancho in zip(celdas[1:], anchos[1:])]
         return "  ".join(partes)
@@ -79,12 +69,7 @@ def _imprimir_tabla_alineada(encabezados: list, filas: list) -> None:
 
 
 def imprimir_tabla_consola(resultados: dict, problemas: dict) -> None:
-    """
-    Imprime en consola, por problema, una tabla con las estadísticas de cada Pf.
-
-    `resultados` es dict[nombre_corto -> dict[Pf -> ResumenExperimento]] y
-    `problemas` es dict[nombre_corto -> ProblemaOptimizacion] (para nombre y óptimo).
-    """
+    """Imprime en la terminal la tabla de resultados."""
     for clave in _claves_ordenadas(resultados, problemas):
         nombre, optimo = _nombre_y_optimo(clave, problemas)
         filas = []
@@ -108,7 +93,7 @@ def imprimir_tabla_consola(resultados: dict, problemas: dict) -> None:
 
 
 def _escapar_latex(texto: str) -> str:
-    """Escapa los caracteres especiales de LaTeX en un texto plano."""
+    """Cambia los caracteres que LaTeX no acepta tal cual."""
     reemplazos = {
         "\\": r"\textbackslash{}",
         "&": r"\&",
@@ -125,7 +110,7 @@ def _escapar_latex(texto: str) -> str:
 
 
 def _formato_latex_cientifico(valor) -> str:
-    """Notación científica en modo matemático, p. ej. $1.234\\times10^{-5}$."""
+    """Notación científica para LaTeX."""
     if not _es_finito(valor):
         return "N/D"
     mantisa, exponente = f"{float(valor):.3e}".split("e")
@@ -133,13 +118,7 @@ def _formato_latex_cientifico(valor) -> str:
 
 
 def generar_tabla_latex(resultados: dict, problemas: dict, ruta_salida: str) -> str:
-    """
-    Genera una tabla LaTeX (table + tabular con booktabs), una fila por (problema, Pf).
-
-    El nombre del problema aparece solo en la primera fila de cada bloque y el mejor
-    promedio de cada problema va en negritas. El texto se guarda en `ruta_salida`
-    y también se devuelve.
-    """
+    """Genera la tabla de resultados en LaTeX para el reporte."""
     lineas = [
         "\\begin{table}[htbp]",
         "\\centering",
@@ -160,7 +139,7 @@ def generar_tabla_latex(resultados: dict, problemas: dict, ruta_salida: str) -> 
         resumenes = resultados[clave]
         pfs = sorted(resumenes)
 
-        # Mejor promedio del problema (se ignoran promedios no finitos)
+        # mejor promedio, para ponerlo en negritas
         promedios_validos = [(resumenes[pf].promedio_objetivo, pf) for pf in pfs
                              if _es_finito(resumenes[pf].promedio_objetivo)]
         pf_mejor = min(promedios_validos)[1] if promedios_validos else None
@@ -204,12 +183,8 @@ def generar_tabla_latex(resultados: dict, problemas: dict, ruta_salida: str) -> 
 
 
 def guardar_resultados_csv(resultados: dict, ruta_salida: str) -> str:
-    """
-    Guarda un CSV con una fila por corrida: problema, Pf, semilla, mejor valor objetivo,
-    violación, factibilidad, factibles en la última generación, tiempo y las variables
-    de la mejor solución (x1..xn). Devuelve la ruta del archivo.
-    """
-    # Número máximo de variables entre todos los problemas, para el encabezado
+    """Guarda un CSV con una fila por corrida."""
+    # la viga tiene 4 variables y el resorte 3
     numero_variables = 0
     for resumenes in resultados.values():
         for resumen in resumenes.values():
@@ -229,7 +204,7 @@ def guardar_resultados_csv(resultados: dict, ruta_salida: str) -> str:
             for pf in sorted(resumenes):
                 for corrida in resumenes[pf].corridas:
                     variables = [float(valor) for valor in corrida.mejor_solucion]
-                    # Rellena con celdas vacías si el problema tiene menos variables
+                    # el resorte deja vacia la columna x4
                     variables += [""] * (numero_variables - len(variables))
                     escritor.writerow([
                         clave,

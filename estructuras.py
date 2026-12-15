@@ -1,14 +1,4 @@
-"""
-estructuras.py
-==============
-Contrato de datos compartido por todos los módulos del Reto 2.
-
-Define las estructuras que viajan entre:
-    problemas.py       -> ProblemaOptimizacion
-    woa_jerarquias.py  -> ResultadoCorrida
-    experimentos.py    -> ResumenExperimento
-    graficas.py / tablas.py (solo leen estas estructuras)
-"""
+"""Clases de datos que usan todos los archivos del proyecto."""
 
 from dataclasses import dataclass, field
 from typing import Callable, List
@@ -38,7 +28,7 @@ class ProblemaOptimizacion:
 
 @dataclass
 class ResultadoCorrida:
-    """Resultado de UNA ejecución independiente del WOA con Jerarquías Estocásticas."""
+    """Guarda el resultado de una corrida del WOA."""
 
     nombre_problema: str                  # nombre_corto del problema
     probabilidad_pf: float                # Pf usada en el ordenamiento estocástico
@@ -47,22 +37,21 @@ class ResultadoCorrida:
     mejor_valor_objetivo: float           # f(mejor_solucion)
     mejor_violacion: float                # phi(mejor_solucion); 0.0 si es factible
     es_factible: bool                     # True si mejor_violacion == 0
-    # Historiales con longitud (iteraciones + 1): índice 0 = población inicial
+    # historiales: una posición por generación (la 0 es la población inicial)
     historial_mejor_objetivo: np.ndarray       # f del mejor histórico en cada generación
     historial_mejor_es_factible: np.ndarray    # bool: ¿el mejor histórico era factible?
     historial_proporcion_factible: np.ndarray  # fracción [0, 1] de ballenas factibles
     factibles_ultima_generacion: int      # Nº de ballenas factibles en la última generación
     tamano_poblacion: int                 # Nº de ballenas
     tiempo_segundos: float                # Tiempo de cómputo de la corrida
-    # Mejor individuo DE CADA GENERACIÓN (reglas de Deb dentro de la población actual).
-    # Es la curva que se grafica: muestra cuándo el mejor de la población es no factible.
+    # mejor ballena de cada generación, es la que usamos en la gráfica de convergencia
     historial_mejor_generacion_objetivo: np.ndarray = None
     historial_mejor_generacion_es_factible: np.ndarray = None
 
 
 @dataclass
 class ResumenExperimento:
-    """Estadísticas de las 30 corridas de una combinación (problema, Pf)."""
+    """Guarda las 30 corridas de un problema con un Pf y sus estadísticas."""
 
     nombre_problema: str
     probabilidad_pf: float
@@ -78,5 +67,5 @@ class ResumenExperimento:
 
     @property
     def corrida_mediana(self) -> ResultadoCorrida:
-        """Devuelve la corrida mediana (la que se grafica en convergencia y % de factibles)."""
+        """Regresa la corrida mediana, que es la que graficamos."""
         return self.corridas[self.indice_corrida_mediana]

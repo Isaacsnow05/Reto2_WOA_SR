@@ -1,22 +1,4 @@
-"""
-figuras_articulo.py
-===================
-Genera las figuras del artículo que no produce graficas.py:
-
-    boxplot_costos.png            Figura 1: distribución del f final de las corridas factibles
-    historico_promedio.png        Figura 4: mejor histórico promedio con banda intercuartil
-    proporcion_factible_panel.png Figura 5: panel 2x3 de proporción factible (corrida mediana)
-    convergencia_{resorte,viga}.png          Figuras 2 y 3: convergencia de la corrida mediana
-    proporcion_comparada_{resorte,viga}.png  Figuras 6 y 7: % factible de los tres Pf
-
-Las últimas cuatro son versiones compactas (sin título, leyenda interior) de las de
-graficas.py, pensadas para una columna del artículo.
-
-Lee resultados/resultados.pkl (en la raíz del proyecto) y escribe en articulo/figuras/.
-
-Uso (desde cualquier carpeta):
-    python articulo/figuras_articulo.py [ruta_pkl] [carpeta_salida]
-"""
+"""Genera las figuras del reporte que no hace graficas.py."""
 
 import os
 import pickle
@@ -32,7 +14,7 @@ from matplotlib.patches import Patch
 
 CARPETA_ARTICULO = os.path.dirname(os.path.abspath(__file__))
 RAIZ_PROYECTO = os.path.dirname(CARPETA_ARTICULO)
-# Permite importar estructuras.py (necesario para deserializar el pkl) y graficas.py
+# para poder importar los archivos de la carpeta de arriba
 if RAIZ_PROYECTO not in sys.path:
     sys.path.insert(0, RAIZ_PROYECTO)
 
@@ -47,13 +29,13 @@ PFS = (0.2, 0.45, 0.8)
 
 
 def cargar_resultados(ruta_pkl: str) -> dict:
-    """Carga el diccionario {problema: {Pf: ResumenExperimento}} guardado en un pickle."""
+    """Carga los resultados guardados en resultados.pkl."""
     with open(ruta_pkl, "rb") as archivo:
         return pickle.load(archivo)
 
 
 def _guardar(figura, carpeta: str, nombre: str) -> str:
-    """Guarda la figura en PNG (mismo dpi que graficas.py), la cierra y devuelve la ruta."""
+    """Guarda la figura en PNG y la cierra."""
     os.makedirs(carpeta, exist_ok=True)
     ruta = os.path.join(carpeta, nombre)
     figura.savefig(ruta, dpi=DPI_FIGURAS, bbox_inches="tight")
@@ -62,11 +44,7 @@ def _guardar(figura, carpeta: str, nombre: str) -> str:
 
 
 def figura_boxplot_costos(resultados: dict, carpeta: str) -> str:
-    """
-    Figura 1: boxplot del f final de las corridas factibles por Pf, con un panel por
-    problema, escala logarítmica, línea punteada en f* y la fracción de corridas
-    factibles en la etiqueta de cada caja.
-    """
+    """Figura 1: diagrama de caja del resultado final de cada Pf."""
     figura, ejes = plt.subplots(1, 2, figsize=(10, 4.6))
     for eje, nombre in zip(ejes, ("resorte", "viga")):
         datos, etiquetas, colores = [], [], []
@@ -96,11 +74,7 @@ def figura_boxplot_costos(resultados: dict, carpeta: str) -> str:
 
 
 def figura_historico_promedio(resultados: dict, carpeta: str) -> str:
-    """
-    Figura 4: mejor valor histórico promedio de las 30 corridas por generación
-    (historial_mejor_objetivo) con banda entre los percentiles 25 y 75, un panel por
-    problema, escala logarítmica y línea punteada en f*.
-    """
+    """Figura 4: promedio del mejor valor de las 30 corridas en cada generación."""
     figura, ejes = plt.subplots(1, 2, figsize=(10, 4.2))
     for eje, nombre in zip(ejes, ("resorte", "viga")):
         for pf in PFS:
@@ -127,11 +101,7 @@ def figura_historico_promedio(resultados: dict, carpeta: str) -> str:
 
 
 def figura_proporcion_factible_panel(resultados: dict, carpeta: str) -> str:
-    """
-    Figura 5: panel 2x3 (filas = problema, columnas = Pf) con el área apilada del
-    porcentaje de ballenas factibles (verde) y no factibles (naranja) por generación
-    en la corrida mediana.
-    """
+    """Figura 5: porcentaje de factibles por generación, para cada problema y Pf."""
     figura, ejes = plt.subplots(2, 3, figsize=(11, 5.4), sharex=True, sharey=True)
     for fila, nombre in enumerate(("resorte", "viga")):
         for columna, pf in enumerate(PFS):
@@ -158,11 +128,7 @@ def figura_proporcion_factible_panel(resultados: dict, carpeta: str) -> str:
 
 
 def figura_convergencia_compacta(resultados: dict, nombre: str, carpeta: str) -> str:
-    """
-    Figuras 2 y 3: convergencia del mejor individuo de cada generación en la corrida
-    mediana de cada Pf (escala log), marcas x en generaciones no factibles y línea de f*.
-    Versión compacta de graficas.graficar_convergencia: sin título y con leyenda interior.
-    """
+    """Figuras 2 y 3: convergencia de la corrida mediana (versión más chica para el reporte)."""
     figura, eje = plt.subplots(figsize=(4.6, 2.7))
     for pf in PFS:
         corrida = resultados[nombre][pf].corrida_mediana
@@ -190,10 +156,7 @@ def figura_convergencia_compacta(resultados: dict, nombre: str, carpeta: str) ->
 
 
 def figura_proporcion_comparada_compacta(resultados: dict, nombre: str, carpeta: str) -> str:
-    """
-    Figuras 6 y 7: porcentaje de ballenas factibles por generación de los tres Pf
-    (corrida mediana) en una sola gráfica compacta, sin título y con leyenda interior.
-    """
+    """Figuras 6 y 7: porcentaje de factibles de los tres Pf."""
     figura, eje = plt.subplots(figsize=(4.6, 2.6))
     for pf in PFS:
         proporcion = np.asarray(resultados[nombre][pf].corrida_mediana.historial_proporcion_factible,
@@ -212,7 +175,7 @@ def figura_proporcion_comparada_compacta(resultados: dict, nombre: str, carpeta:
 
 
 def generar_todas(ruta_pkl: str = RUTA_PKL_DEFECTO, carpeta: str = CARPETA_SALIDA_DEFECTO) -> list:
-    """Genera todas las figuras y devuelve la lista de rutas creadas."""
+    """Genera todas las figuras."""
     resultados = cargar_resultados(ruta_pkl)
     return [figura_boxplot_costos(resultados, carpeta),
             figura_historico_promedio(resultados, carpeta),

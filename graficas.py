@@ -1,16 +1,4 @@
-"""
-graficas.py
-===========
-Figuras del Reto 2 (WOA + Jerarquías Estocásticas) a partir de los
-ResumenExperimento de cada combinación (problema, Pf).
-
-Funciones públicas:
-    graficar_convergencia           -> curvas de convergencia (ejecución mediana)
-    graficar_proporcion_factible    -> áreas apiladas factible / no factible, una por Pf
-    graficar_proporcion_comparada   -> % factible de los tres Pf en una sola gráfica
-
-Solo usa numpy, matplotlib y la librería estándar.
-"""
+"""Gráficas de convergencia y de porcentaje de factibles."""
 
 import os
 
@@ -21,7 +9,7 @@ from matplotlib.patches import Patch
 
 from estructuras import ProblemaOptimizacion, ResumenExperimento
 
-# Paleta Okabe-Ito, apta para daltonismo
+# colores de cada Pf
 COLORES_POR_PF = {
     0.2: "#0072B2",   # azul
     0.45: "#E69F00",  # naranja
@@ -42,7 +30,7 @@ DPI_FIGURAS = 200
 
 
 def _valor_por_pf(probabilidad_pf, diccionario, valor_por_defecto):
-    """Busca en un diccionario indexado por Pf, tolerando errores de redondeo."""
+    """Busca el valor de un Pf en un diccionario."""
     for clave, valor in diccionario.items():
         if abs(clave - probabilidad_pf) < TOLERANCIA_PF:
             return valor
@@ -50,55 +38,48 @@ def _valor_por_pf(probabilidad_pf, diccionario, valor_por_defecto):
 
 
 def color_por_pf(probabilidad_pf: float) -> str:
-    """Devuelve el color asociado a una Pf (usa un color por defecto si no está en la paleta)."""
+    """Color de la línea de cada Pf."""
     return _valor_por_pf(probabilidad_pf, COLORES_POR_PF, COLOR_POR_DEFECTO)
 
 
 def estilo_por_pf(probabilidad_pf: float) -> str:
-    """Devuelve el estilo de línea asociado a una Pf."""
+    """Estilo de línea de cada Pf."""
     return _valor_por_pf(probabilidad_pf, ESTILOS_POR_PF, ESTILO_POR_DEFECTO)
 
 
 def etiqueta_pf(probabilidad_pf: float) -> str:
-    """Texto de leyenda para una Pf, p. ej. 'Pf = 0.45'."""
+    """Texto de la leyenda, por ejemplo 'Pf = 0.45'."""
     return f"Pf = {probabilidad_pf:g}"
 
 
 def _ruta_salida(carpeta_salida: str, nombre_archivo: str) -> str:
-    """Crea la carpeta de salida si no existe y devuelve la ruta completa del archivo."""
+    """Crea la carpeta si no existe y regresa la ruta del archivo."""
     os.makedirs(carpeta_salida, exist_ok=True)
     return os.path.join(carpeta_salida, nombre_archivo)
 
 
 def _guardar_figura(figura, ruta: str) -> str:
-    """Guarda la figura en PNG (200 dpi), la cierra y devuelve la ruta."""
+    """Guarda la figura en PNG y la cierra."""
     figura.savefig(ruta, dpi=DPI_FIGURAS, bbox_inches="tight")
     plt.close(figura)
     return ruta
 
 
 def _porcentaje_factible(resumen: ResumenExperimento) -> np.ndarray:
-    """Porcentaje (0-100) de ballenas factibles por generación, de la corrida mediana."""
+    """Porcentaje de ballenas factibles en cada generación (corrida mediana)."""
     proporcion = np.asarray(resumen.corrida_mediana.historial_proporcion_factible, dtype=float)
     return np.clip(proporcion * 100.0, 0.0, 100.0)
 
 
 def graficar_convergencia(resumenes_por_pf: dict, problema: ProblemaOptimizacion,
                           carpeta_salida: str) -> str:
-    """
-    Dibuja la convergencia del mejor f(x) de la ejecución mediana para cada Pf.
-
-    Las generaciones en las que el mejor histórico NO era factible se marcan con
-    una 'x' del mismo color. Si todos los valores son positivos, el eje y es logarítmico.
-    Devuelve la ruta del PNG generado.
-    """
+    """Gráfica de convergencia de la corrida mediana con los tres Pf."""
     figura, eje = plt.subplots(figsize=(9, 5.5))
     valores_finitos = []
 
     for pf in sorted(resumenes_por_pf):
         corrida = resumenes_por_pf[pf].corrida_mediana
-        # Se grafica el mejor individuo DE CADA GENERACIÓN (reglas de Deb dentro de la
-        # población); si la corrida no trae ese historial se usa el mejor histórico.
+        # mejor ballena de cada generación
         if corrida.historial_mejor_generacion_objetivo is not None:
             mejor_objetivo = np.asarray(corrida.historial_mejor_generacion_objetivo, dtype=float)
             mejor_es_factible = np.asarray(corrida.historial_mejor_generacion_es_factible, dtype=bool)
@@ -111,8 +92,7 @@ def graficar_convergencia(resumenes_por_pf: dict, problema: ProblemaOptimizacion
         eje.plot(generaciones, mejor_objetivo, color=color, linestyle=estilo_por_pf(pf),
                  linewidth=1.8, zorder=2)
 
-        # Marcadores en las generaciones cuyo mejor individuo es no factible.
-        # Se dibuja uno de cada `paso_marcadores` para que no se empasten (siempre el primero).
+        # x en las generaciones donde el mejor no es factible (no todas, para que se vea bien)
         indices_no_factibles = np.flatnonzero(~mejor_es_factible)
         paso_marcadores = max(1, mejor_objetivo.size // 100)
         indices_no_factibles = indices_no_factibles[::paso_marcadores]
@@ -122,17 +102,16 @@ def graficar_convergencia(resumenes_por_pf: dict, problema: ProblemaOptimizacion
 
         valores_finitos.append(mejor_objetivo[np.isfinite(mejor_objetivo)])
 
-    # Línea del óptimo de referencia
+    # linea del optimo conocido
     eje.axhline(problema.valor_optimo_referencia, color="gray", linestyle=":",
                 linewidth=1.5, zorder=1)
 
-    # Escala logarítmica solo si todos los valores son positivos
+    # escala log solo si no hay valores negativos
     todos_los_valores = np.concatenate(valores_finitos + [np.array([problema.valor_optimo_referencia],
                                                                    dtype=float)])
     if todos_los_valores.size > 0 and np.all(todos_los_valores > 0):
         eje.set_yscale("log")
 
-    # Leyenda: una entrada por Pf + marcador de no factible + óptimo de referencia
     manejadores_leyenda = []
     etiquetas_leyenda = []
     for pf in sorted(resumenes_por_pf):
@@ -149,7 +128,7 @@ def graficar_convergencia(resumenes_por_pf: dict, problema: ProblemaOptimizacion
     eje.set_xlabel("Generación")
     eje.set_ylabel("f(x) del mejor individuo de la generación")
     eje.grid(True, which="both", alpha=0.3)
-    # Leyenda fuera del área de datos para no tapar las curvas
+    # leyenda afuera para que no tape las lineas
     eje.legend(manejadores_leyenda, etiquetas_leyenda, loc="upper left",
                bbox_to_anchor=(1.01, 1.0), framealpha=0.95)
 
@@ -159,11 +138,7 @@ def graficar_convergencia(resumenes_por_pf: dict, problema: ProblemaOptimizacion
 
 def graficar_proporcion_factible(resumenes_por_pf: dict, problema: ProblemaOptimizacion,
                                  carpeta_salida: str) -> str:
-    """
-    Dibuja, en tres subgráficas (una por Pf), el área apilada del porcentaje de
-    ballenas factibles (verde) y no factibles (rojo) por generación (corrida mediana).
-    Devuelve la ruta del PNG generado.
-    """
+    """Porcentaje de factibles y no factibles por generación, una gráfica por Pf."""
     pfs_ordenadas = sorted(resumenes_por_pf)
     figura, matriz_ejes = plt.subplots(1, len(pfs_ordenadas), figsize=(5.2 * len(pfs_ordenadas), 4.8),
                                        sharey=True, squeeze=False)
@@ -197,11 +172,7 @@ def graficar_proporcion_factible(resumenes_por_pf: dict, problema: ProblemaOptim
 
 def graficar_proporcion_comparada(resumenes_por_pf: dict, problema: ProblemaOptimizacion,
                                   carpeta_salida: str) -> str:
-    """
-    Dibuja en una sola gráfica el porcentaje de ballenas factibles por generación
-    (corrida mediana) de cada Pf, para comparar su efecto.
-    Devuelve la ruta del PNG generado.
-    """
+    """Porcentaje de factibles de los tres Pf en una sola gráfica."""
     figura, eje = plt.subplots(figsize=(9, 5))
     longitud_maxima = 0
 

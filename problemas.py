@@ -1,15 +1,4 @@
-"""
-problemas.py
-============
-Problemas de ingeniería con restricciones para el WOA con Jerarquías Estocásticas.
-
-Contiene:
-    - Problema 1: Resorte de compresión (3 variables, 4 restricciones).
-    - Problema 2: Viga soldada (WBD) (4 variables, 7 restricciones).
-
-Convención: todas las restricciones se expresan como g_i(x) <= 0.
-Una solución es factible si todas sus g_i(x) son <= 0.
-"""
+"""Los dos problemas: resorte de compresión y viga soldada."""
 
 from typing import Dict
 
@@ -18,37 +7,26 @@ import numpy as np
 from estructuras import ProblemaOptimizacion
 
 
-# Valor grande usado como penalización cuando una división es inválida (denominador cero)
+# valor grande por si se divide entre cero
 VALOR_PENALIZACION_GRANDE = 1e10
 
 
 def calcular_violacion(valores_restricciones: np.ndarray) -> float:
-    """
-    Calcula la violación total phi(x) = suma de max(0, g_i(x))^2.
-
-    Vale 0.0 cuando todas las restricciones se cumplen (solución factible).
-    """
-    # Solo cuentan las restricciones violadas (g_i > 0)
+    """phi(x): qué tanto se rompen las restricciones. Si es 0, la solución es factible."""
+    # solo cuentan las que se rompen (g > 0)
     violaciones_positivas = np.maximum(0.0, np.asarray(valores_restricciones, dtype=float))
     return float(np.sum(violaciones_positivas ** 2))
 
 
-# ---------------------------------------------------------------------------
-# Problema 1: Resorte de compresión
-# x = [diametro_alambre, diametro_medio_espira, numero_espiras]
-# ---------------------------------------------------------------------------
+# ---- Resorte ----
+# x = [diametro del alambre, diametro medio, numero de espiras]
 
 LIMITES_INFERIORES_RESORTE = np.array([0.05, 0.25, 2.0])
 LIMITES_SUPERIORES_RESORTE = np.array([2.0, 1.30, 15.0])
 
 
 def objetivo_resorte(x: np.ndarray) -> float:
-    """
-    Calcula el peso del resorte: f = (N + 2) * D * d^2.
-
-    x[0] = diámetro del alambre d, x[1] = diámetro medio de espira D,
-    x[2] = número de espiras activas N.
-    """
+    """f(x) del resorte: el peso, (N + 2) * D * d^2."""
     diametro_alambre = x[0]
     diametro_medio_espira = x[1]
     numero_espiras = x[2]
@@ -56,14 +34,7 @@ def objetivo_resorte(x: np.ndarray) -> float:
 
 
 def restricciones_resorte(x: np.ndarray) -> np.ndarray:
-    """
-    Calcula las 4 restricciones del resorte de compresión (todas <= 0 si son factibles).
-
-    g1: deflexión mínima.
-    g2: esfuerzo cortante (con protección contra denominador cero).
-    g3: frecuencia de oleaje.
-    g4: diámetro exterior.
-    """
+    """Las 4 restricciones g(x) del resorte (deben ser <= 0)."""
     diametro_alambre = x[0]
     diametro_medio_espira = x[1]
     numero_espiras = x[2]
@@ -73,7 +44,7 @@ def restricciones_resorte(x: np.ndarray) -> np.ndarray:
         diametro_medio_espira ** 3 * numero_espiras
     ) / (71785.0 * diametro_alambre ** 4)
 
-    # g2: esfuerzo cortante, con protección si el denominador es cero
+    # g2: esfuerzo cortante (cuidando que no se divida entre cero)
     denominador_esfuerzo_cortante = 12566.0 * (
         diametro_medio_espira * diametro_alambre ** 3 - diametro_alambre ** 4
     )
@@ -87,7 +58,7 @@ def restricciones_resorte(x: np.ndarray) -> np.ndarray:
             - 1.0
         )
 
-    # g3: frecuencia de oleaje
+    # g3: frecuencia
     restriccion_frecuencia_oleaje = 1.0 - (
         140.45 * diametro_alambre
     ) / (diametro_medio_espira ** 2 * numero_espiras)
@@ -103,10 +74,8 @@ def restricciones_resorte(x: np.ndarray) -> np.ndarray:
     ], dtype=float)
 
 
-# ---------------------------------------------------------------------------
-# Problema 2: Viga soldada (WBD)
-# x = [espesor_soldadura, longitud_soldadura, altura_viga, espesor_viga]
-# ---------------------------------------------------------------------------
+# ---- Viga soldada ----
+# x = [grosor de soldadura, largo de soldadura, altura de la barra, grosor de la barra]
 
 CARGA_P = 6000.0                    # Carga aplicada (lb)
 LONGITUD_L = 14.0                   # Longitud en voladizo (pulg)
@@ -121,54 +90,49 @@ LIMITES_SUPERIORES_VIGA = np.array([2.0, 10.0, 10.0, 2.0])
 
 
 def calcular_esfuerzos_viga(x: np.ndarray) -> Dict[str, float]:
-    """
-    Calcula los esfuerzos y magnitudes auxiliares de la viga soldada.
-
-    Devuelve un diccionario con: tau_prima, tau_biprima, esfuerzo_cortante_total,
-    sigma, delta y carga_pandeo_critica. Útil para depuración.
-    """
+    """Calcula tau, sigma, delta y Pc, que usan las restricciones de la viga."""
     espesor_soldadura = x[0]
     longitud_soldadura = x[1]
     altura_viga = x[2]
     espesor_viga = x[3]
 
-    # Esfuerzo cortante primario en la soldadura
+    # tau prima
     tau_prima = CARGA_P / (np.sqrt(2.0) * espesor_soldadura * longitud_soldadura)
 
-    # Momento flector en la soldadura
+    # M
     momento_flector = CARGA_P * (LONGITUD_L + longitud_soldadura / 2.0)
 
-    # Radio polar desde el centro del grupo de soldaduras
+    # R
     radio_polar = np.sqrt(
         longitud_soldadura ** 2 / 4.0
         + ((espesor_soldadura + altura_viga) / 2.0) ** 2
     )
 
-    # Momento polar de inercia del grupo de soldaduras
+    # J
     momento_polar_inercia = 2.0 * (
         np.sqrt(2.0) * espesor_soldadura * longitud_soldadura
         * (longitud_soldadura ** 2 / 12.0 + ((espesor_soldadura + altura_viga) / 2.0) ** 2)
     )
 
-    # Esfuerzo cortante secundario (por momento)
+    # tau biprima
     tau_biprima = momento_flector * radio_polar / momento_polar_inercia
 
-    # Esfuerzo cortante total combinado
+    # tau total (con x2/(2R), el enunciado tenia 1/(2R) y estaba mal)
     esfuerzo_cortante_total = np.sqrt(
         tau_prima ** 2
         + 2.0 * tau_prima * tau_biprima * longitud_soldadura / (2.0 * radio_polar)
         + tau_biprima ** 2
     )
 
-    # Esfuerzo normal en la viga
+    # sigma
     esfuerzo_normal = 6.0 * CARGA_P * LONGITUD_L / (espesor_viga * altura_viga ** 2)
 
-    # Deflexión de la viga
+    # delta
     deflexion = 4.0 * CARGA_P * LONGITUD_L ** 3 / (
         MODULO_ELASTICIDAD_E * altura_viga ** 3 * espesor_viga
     )
 
-    # Carga de pandeo crítica
+    # Pc
     carga_pandeo_critica = (
         4.013 * MODULO_ELASTICIDAD_E
         * np.sqrt(altura_viga ** 2 * espesor_viga ** 6 / 36.0) / LONGITUD_L ** 2
@@ -188,13 +152,7 @@ def calcular_esfuerzos_viga(x: np.ndarray) -> Dict[str, float]:
 
 
 def objetivo_viga(x: np.ndarray) -> float:
-    """
-    Calcula el costo de fabricación de la viga soldada:
-    f = 1.10471 * h^2 * l + 0.04811 * t * b * (14 + l).
-
-    x[0] = espesor de soldadura h, x[1] = longitud de soldadura l,
-    x[2] = altura de la viga t, x[3] = espesor de la viga b.
-    """
+    """f(x) de la viga: el costo de fabricación."""
     espesor_soldadura = x[0]
     longitud_soldadura = x[1]
     altura_viga = x[2]
@@ -206,17 +164,7 @@ def objetivo_viga(x: np.ndarray) -> float:
 
 
 def restricciones_viga(x: np.ndarray) -> np.ndarray:
-    """
-    Calcula las 7 restricciones de la viga soldada (todas <= 0 si son factibles).
-
-    g1: esfuerzo cortante total en la soldadura.
-    g2: esfuerzo normal en la viga.
-    g3: geometría (espesor de soldadura <= espesor de viga).
-    g4: costo de fabricación.
-    g5: límite inferior del espesor de soldadura.
-    g6: deflexión máxima.
-    g7: carga de pandeo crítica.
-    """
+    """Las 7 restricciones g(x) de la viga (deben ser <= 0)."""
     espesor_soldadura = x[0]
     longitud_soldadura = x[1]
     altura_viga = x[2]
@@ -247,9 +195,7 @@ def restricciones_viga(x: np.ndarray) -> np.ndarray:
     ], dtype=float)
 
 
-# ---------------------------------------------------------------------------
-# Instancias de problemas y registro
-# ---------------------------------------------------------------------------
+# los dos problemas con sus limites y optimos conocidos
 
 PROBLEMA_RESORTE = ProblemaOptimizacion(
     nombre="Resorte de compresión",
@@ -279,19 +225,13 @@ PROBLEMAS = {"resorte": PROBLEMA_RESORTE, "viga": PROBLEMA_VIGA}
 
 
 def evaluar_solucion(problema: ProblemaOptimizacion, x: np.ndarray):
-    """
-    Evalúa una solución x en un problema.
-
-    Devuelve una tupla (valor_objetivo, violacion), donde violacion es phi(x).
-    """
+    """Calcula f(x) y phi(x) de una solución."""
     valor_objetivo = problema.funcion_objetivo(x)
     violacion = calcular_violacion(problema.funcion_restricciones(x))
     return float(valor_objetivo), float(violacion)
 
 
-# ---------------------------------------------------------------------------
-# Autoverificación
-# ---------------------------------------------------------------------------
+# prueba rapida: evaluar los optimos conocidos
 
 if __name__ == "__main__":
     for problema_actual in (PROBLEMA_RESORTE, PROBLEMA_VIGA):
